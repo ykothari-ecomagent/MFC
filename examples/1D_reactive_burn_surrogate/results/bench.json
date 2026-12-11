@@ -1,0 +1,37 @@
+{
+  "generated_vs_onnxruntime": {
+    "states": 65536,
+    "max_abs_err_over_output_max": 3.6065276895482453e-07,
+    "missed_burn": 0,
+    "extra_burn": 142208,
+    "extra_burn_max_over_output_max": 3.9170200437895106e-08
+  },
+  "per_cell_ns": {
+    "truth": 1.399,
+    "surrogate": 2138.94,
+    "surrogate_fastmath": 840.577,
+    "ratio": 1528.9063616869194
+  },
+  "model_params": 4562,
+  "cells": 1048576,
+  "reps": 20,
+  "grind_ns_per_gp_eq_rhs": {
+    "truth": {
+      "best": 40.0,
+      "all": [
+        40.0,
+        40.0,
+        40.0
+      ]
+    },
+    "surrogate": {
+      "best": 372.0,
+      "all": [
+        372.0,
+        372.0,
+        372.0
+      ]
+    }
+  },
+  "grind_ratio": 9.3
+}

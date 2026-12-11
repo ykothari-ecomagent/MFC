@@ -1,0 +1,48 @@
+{
+  "frames": 41,
+  "front_exits_us": 6.999421692911809,
+  "t_end_us": 7.999339077613497,
+  "detonation_speed_m_s": {
+    "truth": 8172.568056215112,
+    "surrogate": 8135.796154688338
+  },
+  "detonation_speed_rel_err": 0.0044994304450985245,
+  "front_offset_max_cells": 10.901923012292775,
+  "peak_pressure_GPa_mean_late": {
+    "truth": 39.99210692548888,
+    "surrogate": 39.63580116290122
+  },
+  "peak_pressure_rel_err_mean_late": 0.016150027288893542,
+  "rel_l1_pressure": {
+    "max": 0.016682899853393593,
+    "final": 0.005940401868009535
+  },
+  "rel_l1_density": {
+    "max": 0.004697536282401598,
+    "final": 0.0028175198804073457
+  },
+  "rel_l1_product_fraction": {
+    "max": 0.012559582469198352,
+    "final": 0.008935361190153514
+  },
+  "admissible": {
+    "min_alpha_1": -3.030182266543485e-17,
+    "max_alpha_2": 0.9999999999999981,
+    "min_alpha_rho": -0.4481199436428678
+  },
+  "final_unburnt": {
+    "truth": {
+      "volume_mean": -4.404655930630333e-13,
+      "volume_max": -1.4885231402811868e-13,
+      "mass_mean": -0.008592685459870459,
+      "mass_min": -0.011831256381792969
+    },
+    "surrogate": {
+      "volume_mean": 0.008935361190154823,
+      "volume_max": 0.012427210821436935,
+      "mass_mean": 1.0168667612517752e-05,
+      "mass_min": -5.8171451253404566e-05
+    }
+  },
+  "mass_rel_diff_final": 0.0008600159708254723
+}

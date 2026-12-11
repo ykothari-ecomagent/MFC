@@ -1,0 +1,7 @@
+runs/*/*
+!runs/*/case.py
+results/bench/
+results/*_res1.png
+results/*_vol*.png
+!burn_rate.onnx
+!results/profiles.png

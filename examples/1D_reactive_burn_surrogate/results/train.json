@@ -1,0 +1,39 @@
+{
+  "width": 64,
+  "act": "relu",
+  "epochs": 800,
+  "floor": 0.01,
+  "margin": 0.002,
+  "structure": "r = relu(1 - lambda) relu(g), m = rho r; g learned",
+  "params": 4545,
+  "train_seconds": 50.73685812950134,
+  "a_priori": [
+    {
+      "set": "held-out random",
+      "n": 50000,
+      "burning": 39121,
+      "rel_l2_mdot": 5.355098960776072e-05,
+      "rel_l2_rate": 5.1489223891648556e-05,
+      "false_burn_fraction": 0.0,
+      "false_burn_max_rate_over_k": 0.0
+    },
+    {
+      "set": "truth-run states",
+      "n": 61541,
+      "burning": 36340,
+      "rel_l2_mdot": 2.3956407955707406e-05,
+      "rel_l2_rate": 2.584362983503215e-05,
+      "false_burn_fraction": 0.0,
+      "false_burn_max_rate_over_k": 0.0
+    },
+    {
+      "set": "truth reaction zone",
+      "n": 158,
+      "burning": 158,
+      "rel_l2_mdot": 2.1686403322699164e-05,
+      "rel_l2_rate": 2.212775610585165e-05,
+      "false_burn_fraction": 0.0,
+      "false_burn_max_rate_over_k": 0.0
+    }
+  ]
+}

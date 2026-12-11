@@ -5303,6 +5303,8 @@ def list_cases() -> typing.List[TestCaseBuilder]:
                 "2D_ibm_moving_mass_budget",
                 "3D_ibm_sphere_drag_nu",
                 "2D_ibm_cylinder_standoff",
+                # Needs roseNNa and a trained burn_rate.onnx; its truth run is 1D_reactive_burn
+                "1D_reactive_burn_surrogate",
             ]
             if path in cases_to_skip:
                 continue

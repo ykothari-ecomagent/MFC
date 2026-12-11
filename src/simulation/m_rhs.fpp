@@ -6,6 +6,7 @@
 #! AMD OpenMP: assume allocatables present (see OMP_DEFAULT_STR); name a conditional array only under its condition.
 #:set MFC_OMP_PRESENT_ALLOCATABLE = True
 #:include 'macros.fpp'
+#:include 'nn.fpp'
 
 !> @brief Assemble the right-hand side of the governing equations using finite-volume flux differencing, Riemann solvers, and
 !! physical source terms
@@ -41,6 +42,9 @@ module m_rhs
     use m_chemistry
     use m_conduction
     use m_reactive_burn
+    #:if NN_MODEL
+        use m_nn_source, only: s_compute_nn_source
+    #:endif
     use m_igr
     use m_thinc
     use m_pressure_relaxation
@@ -605,7 +609,7 @@ contains
         logical :: sel(sys_size)
 
         cons_copy_all = qbmm .or. acoustic_source .or. bubbles_euler .or. euler_lagrange .or. chemistry .or. reactive_burn &
-            & .or. cont_damage
+            & .or. cont_damage .or. nn_source
         sel = [(cons_copy_all .or. associated(q_prim_qp%vf(l)%sf, q_cons_qp%vf(l)%sf), l=1, sys_size)]
         @:ALLOCATE(cons_copy_idx(1:count(sel)))
         cons_copy_idx = pack([(l, l=1, sys_size)], sel)
@@ -995,6 +999,15 @@ contains
             call s_compute_reactive_burn(rhs_vf, q_cons_qp%vf, q_prim_qp%vf, idwint)
             call nvtxEndRange
         end if
+
+        #:if NN_MODEL
+            if (nn_source) then
+                call nvtxStartRange("RHS-NN-SOURCE")
+                ! needs cons_copy_all
+                call s_compute_nn_source(rhs_vf, q_cons_qp%vf, q_prim_qp%vf, idwint)
+                call nvtxEndRange
+            end if
+        #:endif
 
         ! needs cons_copy_all
         if (cont_damage) call s_compute_damage_state(q_cons_qp%vf, q_prim_qp%vf, rhs_vf)

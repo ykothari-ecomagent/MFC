@@ -195,6 +195,8 @@ DESCRIPTIONS = {
     "cantera_file": "Cantera mechanism file for chemistry",
     "surface_cantera_file": "Cantera mechanism file for heterogeneous surface chemistry",
     "surface_phase": "Cantera interface phase name for heterogeneous surface chemistry",
+    "nn_source": "Add a learned pointwise source term from nn_model_file to the RHS",
+    "nn_model_file": "ONNX model of the learned source term, compiled in through roseNNa",
     "old_grid": "Use grid from previous simulation",
     "old_ic": "Use initial conditions from previous simulation",
     "t_step_old": "Time step to restart from",
@@ -338,6 +340,9 @@ DESCRIPTIONS = {
 
 # Patterns for auto-generating descriptions of indexed parameters
 PATTERNS = [
+    (r"nn_in\((\d+)\)", "Primitive variable index of learned source model input {0}"),
+    (r"nn_out\((\d+)\)", "Equation index whose RHS receives learned source model output {0}"),
+    (r"nn_out_positive\((\d+)\)", "Limit the learned source so that variable nn_out({0}) stays nonnegative over a time step"),
     # patch_icpp patterns
     (r"patch_icpp\((\d+)\)%geometry", "Geometry type for initial condition patch {0}"),
     (r"patch_icpp\((\d+)\)%x_centroid", "X-coordinate of centroid for patch {0}"),

@@ -38,6 +38,7 @@ module m_constants
     integer, parameter  :: fourier_rings = 5    !< Fourier filter ring limit
     integer, parameter  :: num_fluids_max = 10  !< Maximum number of fluids in the simulation
     integer, parameter  :: num_dims_max = 3     !< Maximum number of spatial dimensions
+    integer, parameter  :: nn_io_max = 16       !< Maximum inputs or outputs of a learned source model (nn_in, nn_out)
 
     ! amdflang cannot size locals/dummies of device routines with runtime bounds (num_fluids, num_dims, nb), and IGC on Intel
     ! GPUs miscompiles them, so the FIXED_BOUNDS branches without case optimization fall back to these fixed extents.

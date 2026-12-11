@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Set
 
 from . import eos
 from .common import MFCException
-from .params.definitions import CONSTRAINTS, NAF, NB, NIB, NSM, NTS, NUM_PATCHES_MAX
+from .params.definitions import CONSTRAINTS, NAF, NB, NIB, NNIO, NSM, NTS, NUM_PATCHES_MAX
 from .params.eos_families import EOS_FAMILIES
 from .params.namelist_parser import get_fortran_real_constants
 from .state import CFG
@@ -206,6 +206,15 @@ PHYSICS_DOCS = {
             "(equal gamma, pi_inf) with qv_reactant > qv_product. rburn%k (> 0), rburn%pign (> 0), rburn%pref (> 0), "
             "and rburn%n (>= 0) must all be set. rburn%ta (activation temperature [K]) is optional and must be >= 0; "
             ">0 adds an Arrhenius exp(-rburn%ta/T) factor and requires fluid_pp(1)%cv > 0."
+        ),
+    },
+    "check_nn_source": {
+        "title": "Learned Source Term",
+        "category": "Source Terms",
+        "explanation": (
+            "nn_source adds an ONNX model's outputs, compiled in through roseNNa, to the RHS. nn_in and nn_out must be set "
+            "contiguously from index 1, with entries >= 1; their counts must equal the model's input and output widths, "
+            "which the toolchain checks when it generates the model."
         ),
     },
     # Numerical Schemes
@@ -3192,6 +3201,16 @@ class CaseValidator:
                 if tw_out is not None and self._is_numeric(tw_out):
                     self.prohibit(tw_out <= 0.0, f"Wall temperature bc_{dir}%Twall_out must be strictly positive for thermodynamics (got {tw_out}).")
 
+    def check_nn_source(self):
+        """Checks the learned source term's variable indices (the model's widths are checked when it is generated)"""
+        if self.get("nn_source", "F") != "T":
+            return
+        for name in ("nn_in", "nn_out"):
+            values = [self.get(f"{name}({j})") for j in range(1, NNIO + 1)]
+            count = next((j for j, v in enumerate(values) if v is None), NNIO)
+            self.prohibit(any(v is not None for v in values[count:]), f"{name} must be set contiguously from {name}(1)")
+            self.prohibit(any(v < 1 for v in values[:count]), f"{name} entries must be variable indices >= 1")
+
     def check_reactive_burn(self):
         """Checks condensed-phase reactive-burn constraints"""
         reactive_burn = self.get("reactive_burn", "F") == "T"
@@ -4035,6 +4054,7 @@ class CaseValidator:
     def validate_simulation(self):
         """Validate simulation-specific parameters"""
         self.validate_common()
+        self.check_nn_source()
         self.check_geometry_precision_simulation()
         self.check_finite_difference()
         self.check_time_stepping()

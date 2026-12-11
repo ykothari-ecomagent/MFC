@@ -693,6 +693,10 @@ contains
         amr = .false.
         amr_block_beg(:) = 0
         amr_block_end(:) = 0
+        nn_source = .false.
+        nn_in(:) = 0
+        nn_out(:) = 0
+        nn_out_positive(:) = .false.
         amr_regrid_int = 0
         amr_tag_eps = 0.1_wp
         amr_tag_abs = .false.

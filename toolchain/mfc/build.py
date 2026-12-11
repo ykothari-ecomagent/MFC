@@ -14,6 +14,7 @@ from rich.panel import Panel
 from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn, TimeElapsedColumn
 from rich.text import Text
 
+from . import nn_source
 from .case import Case
 from .common import MFCException, create_directory, debug, delete_directory, format_list_to_string, system
 from .printer import cons
@@ -319,6 +320,10 @@ class MFCTarget:
                 surface = case.get_cantera_surface()
                 if surface is not None:
                     m.update(surface_fingerprint(surface).encode())
+
+        # The ONNX model is compiled into simulation, and nn_model_file is not a case_optimization param.
+        if self.name == "simulation" and nn_source.enabled(case.params):
+            m.update(nn_source.fingerprint(nn_source.model_path(case.params, case.dirpath)).encode())
 
         cfg = CFG()
         if cfg.gpu == gpuConfigOptions.ACC.value:

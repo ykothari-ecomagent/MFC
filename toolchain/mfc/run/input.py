@@ -169,12 +169,32 @@ class MFCInputFile(Case):
             surface_code = generate_surface_fortran(sol, surface)
             common.file_write(os.path.join(modules_dir, "m_surface_thermochem.fpp"), surface_code, True)
 
+            self.__generate_nn_source(target, modules_dir)
+
         # m_thermochem's species count as a Fypp literal for array extents, and whether the species
         # enter sys_size.
         chemistry = self.params.get("chemistry", "F") == "T"
         self.__save_fpp(target, f"#:set NUM_SPECIES = {sol.n_species}\n#:set CHEMISTRY = {chemistry}\n", "thermochem.fpp")
 
         cons.unindent()
+
+    def __generate_nn_source(self, target, modules_dir: str) -> None:
+        """Write nn.fpp, and with nn_source the roseNNa module nn_model it describes."""
+        from .. import nn_source
+        from ..state import CFG
+
+        module_path = os.path.join(modules_dir, "nn_model.fpp")
+        if not nn_source.enabled(self.params):
+            if os.path.exists(module_path):
+                os.remove(module_path)
+            self.__save_fpp(target, "#:set NN_MODEL = False\n#:set NN_N_IN = 1\n#:set NN_N_OUT = 1\n", "nn.fpp")
+            return
+
+        # MFC computes in single precision under --single and --mixed (wp = single_precision).
+        code, n_in, n_out = nn_source.generate(self.params, self.dirpath, single=CFG().single or CFG().mixed)
+        cons.print(f"Generated [magenta]nn_model[/magenta] from {self.params['nn_model_file']} ({n_in} inputs, {n_out} outputs).")
+        common.file_write(module_path, code, True)
+        self.__save_fpp(target, f"#:set NN_MODEL = True\n#:set NN_N_IN = {n_in}\n#:set NN_N_OUT = {n_out}\n", "nn.fpp")
 
     def validate_constraints(self, target) -> None:
         """Validate case parameter constraints for a given target stage"""

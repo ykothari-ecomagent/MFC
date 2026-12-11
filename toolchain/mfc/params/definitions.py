@@ -36,6 +36,7 @@ NAF = _fc("num_ib_airfoils_max", 5)  # ib_airfoil (Fortran array bound)
 NSM = _fc("num_stl_models_max", 10)  # stl_models (Fortran array bound)
 NPB = _fc("num_particle_clouds_max", 10)  # particle_cloud (Fortran array bound)
 NTS = _fc("num_turb_sources_max", 10)  # turb_pos, synth_L (Fortran array bound)
+NNIO = _fc("nn_io_max", 16)  # nn_in, nn_out (Fortran array bound)
 # Enumeration limits for families not yet converted to IndexedFamily.
 # These are smaller than the Fortran array bounds to keep the registry compact.
 # The CONSTRAINTS dict below uses the Fortran constants for validation.
@@ -135,6 +136,7 @@ TAG_DISPLAY_NAMES = {
     "acoustic": "Acoustic",
     "ib": "Immersed boundary",
     "reactive_burn": "Reactive burn",
+    "nn_source": "Learned source term",
     "probes": "Probe",
     "riemann": "Riemann solver",
     "relativity": "Relativity",
@@ -452,6 +454,11 @@ DEPENDENCIES = {
             "requires": ["cantera_file"],
         }
     },
+    "nn_source": {
+        "when_true": {
+            "requires": ["nn_model_file", "nn_in(1)", "nn_out(1)"],
+        }
+    },
     "qbmm": {
         "when_true": {
             "recommends": ["bubbles_euler"],
@@ -705,6 +712,14 @@ def _load():
     for a in ["k", "pign", "pref", "n", "ta"]:
         _r(f"rburn%{a}", REAL, {"reactive_burn"})
     _r("rburn%substeps", INT, {"reactive_burn"})
+
+    # Learned pointwise source term (an ONNX model compiled in through roseNNa)
+    _r("nn_source", LOG, {"nn_source"})
+    _r("nn_model_file", STR, {"nn_source"})
+    for j in range(1, NNIO + 1):
+        _r(f"nn_in({j})", INT, {"nn_source"})
+        _r(f"nn_out({j})", INT, {"nn_source"})
+        _r(f"nn_out_positive({j})", LOG, {"nn_source"})
 
     # Acoustic
     _r("num_source", INT, {"acoustic"})
@@ -1358,6 +1373,9 @@ FORTRAN_ARRAY_DIMS: dict[str, str] = {
     "mean_mflux": "3",
     "amr_block_beg": "3",
     "amr_block_end": "3",
+    "nn_in": "nn_io_max",
+    "nn_out": "nn_io_max",
+    "nn_out_positive": "nn_io_max",
 }
 
 # Derived-type namelist variables whose Fortran declarations come from generated_decls.fpp.
@@ -1515,6 +1533,7 @@ _nv(_PRE_POST, "num_fluids", "weno_order", "recon_type", "muscl_order", "mhd", "
 # sigR: the QBMM moment initialization, which simulation also runs on AMR blocks
 _nv(_ALL, "sigR")
 _nv(_ALL, "reactive_burn", "rburn")
+_nv(_SIM, "nn_source", "nn_in", "nn_out", "nn_out_positive")
 _nv(_PRE_SIM, "ib_airfoil")
 _nv(_PRE_SIM, "stl_models", "num_stl_models")
 # Initial condition patch inputs: read by pre_process and simulation, declared

@@ -96,6 +96,41 @@ def test_widths_must_match_nn_in_and_nn_out(tmp_path):
         nn_source.generate(_params(model, n_out=3), str(tmp_path), single=False)
 
 
+def test_stencil_multiplies_the_input_width(tmp_path):
+    model = _model(tmp_path / "mlp.onnx")  # N_IN = 3 inputs
+    # One variable over a 3-cell stencil in 1D (n = 0) is 3 inputs; in 2D it is 9.
+    params = {**_params(model, n_in=1), "nn_stencil": 1, "n": 0}
+    nn_source.generate(params, str(tmp_path), single=False)
+    with pytest.raises(common.MFCException, match="3 inputs but nn_in sets 1 over 9 stencil cells"):
+        nn_source.generate({**params, "n": 10}, str(tmp_path), single=False)
+
+
+def test_fpp_describes_model_and_stencil(tmp_path):
+    params = {**_params(tmp_path / "mlp.onnx", n_in=2), "nn_stencil": 1, "n": 10, "p": 0}
+    assert nn_source.fpp(params, 18, 3).splitlines() == [
+        "#:set NN_MODEL = True",
+        "#:set NN_N_IN = 18",
+        "#:set NN_N_OUT = 3",
+        "#:set NN_N_VAR = 2",
+        "#:set NN_RX = 1",
+        "#:set NN_RY = 1",
+        "#:set NN_RZ = 0",
+        "#:set NN_N_STATE = 0",
+    ]
+    # Without a model it writes the defaults a build without nn.fpp falls back to
+    defaults = [line for line in (ROOT / "src/common/include/defaults/nn.fpp").read_text().splitlines() if line.startswith("#:set")]
+    assert nn_source.fpp({}).splitlines() == defaults
+
+
+def test_state_adds_to_both_widths(tmp_path):
+    model = _model(tmp_path / "mlp.onnx")  # 3 inputs, 2 outputs: 2 variables + 1 state in, 1 output + 1 state out
+    params = {**_params(model, n_in=2, n_out=1), "nn_state": 1}
+    nn_source.generate(params, str(tmp_path), single=False)
+    assert "#:set NN_N_STATE = 1" in nn_source.fpp(params, 3, 2)
+    with pytest.raises(common.MFCException, match="3 inputs but nn_in sets 2 plus nn_state = 2"):
+        nn_source.generate({**params, "nn_state": 2}, str(tmp_path), single=False)
+
+
 def test_indices_must_be_contiguous(tmp_path):
     params = _params(_model(tmp_path / "mlp.onnx"))
     params["nn_in(5)"] = 1

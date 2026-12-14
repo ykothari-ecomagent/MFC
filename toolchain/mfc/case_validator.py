@@ -3210,6 +3210,8 @@ class CaseValidator:
             count = next((j for j, v in enumerate(values) if v is None), NNIO)
             self.prohibit(any(v is not None for v in values[count:]), f"{name} must be set contiguously from {name}(1)")
             self.prohibit(any(v < 1 for v in values[:count]), f"{name} entries must be variable indices >= 1")
+        self.prohibit(self.get("nn_stencil", 0) < 0, "nn_stencil must be >= 0")
+        self.prohibit(self.get("nn_state", 0) < 0, "nn_state must be >= 0")
 
     def check_reactive_burn(self):
         """Checks condensed-phase reactive-burn constraints"""

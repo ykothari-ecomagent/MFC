@@ -1004,7 +1004,7 @@ contains
             if (nn_source) then
                 call nvtxStartRange("RHS-NN-SOURCE")
                 ! needs cons_copy_all
-                call s_compute_nn_source(rhs_vf, q_cons_qp%vf, q_prim_qp%vf, idwint)
+                call s_compute_nn_source(rhs_vf, q_cons_qp%vf, q_prim_qp%vf, idwint, stage)
                 call nvtxEndRange
             end if
         #:endif

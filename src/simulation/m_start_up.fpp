@@ -66,7 +66,7 @@ module m_start_up
     use m_constants, only: model_eqns_6eq, time_stepper_rk1, time_stepper_rk2, time_stepper_rk3, recon_type_weno, &
         & recon_type_muscl, ib_state_nfields, coupling_four_way
     #:if NN_MODEL
-        use m_nn_source, only: s_initialize_nn_source_module
+        use m_nn_source, only: s_initialize_nn_source_module, s_finalize_nn_source_module
     #:endif
 
     implicit none
@@ -1459,6 +1459,9 @@ contains
         call s_finalize_derived_variables_module()
         call s_finalize_data_output_module()
         call s_finalize_rhs_module()
+        #:if NN_MODEL
+            if (nn_source) call s_finalize_nn_source_module()
+        #:endif
         if (igr) then
             call s_finalize_igr_module()
         else

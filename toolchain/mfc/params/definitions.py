@@ -713,9 +713,11 @@ def _load():
         _r(f"rburn%{a}", REAL, {"reactive_burn"})
     _r("rburn%substeps", INT, {"reactive_burn"})
 
-    # Learned pointwise source term (an ONNX model compiled in through roseNNa)
+    # Learned source term (an ONNX model compiled in through roseNNa)
     _r("nn_source", LOG, {"nn_source"})
     _r("nn_model_file", STR, {"nn_source"})
+    _r("nn_stencil", INT, {"nn_source"})
+    _r("nn_state", INT, {"nn_source"})
     for j in range(1, NNIO + 1):
         _r(f"nn_in({j})", INT, {"nn_source"})
         _r(f"nn_out({j})", INT, {"nn_source"})

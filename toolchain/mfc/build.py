@@ -321,9 +321,10 @@ class MFCTarget:
                 if surface is not None:
                     m.update(surface_fingerprint(surface).encode())
 
-        # The ONNX model is compiled into simulation, and nn_model_file is not a case_optimization param.
+        # The ONNX model and its input stencil are compiled into simulation; neither is a case_optimization param.
         if self.name == "simulation" and nn_source.enabled(case.params):
             m.update(nn_source.fingerprint(nn_source.model_path(case.params, case.dirpath)).encode())
+            m.update(nn_source.fpp(case.params).encode())
 
         cfg = CFG()
         if cfg.gpu == gpuConfigOptions.ACC.value:

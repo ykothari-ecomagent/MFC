@@ -1,0 +1,4 @@
+*.npz
+*.npy
+runs/*/*
+!runs/*/case.py

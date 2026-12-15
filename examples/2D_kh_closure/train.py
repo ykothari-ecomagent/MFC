@@ -5,7 +5,7 @@
     python3 train.py runs/truth512/targets128.npz --arch cnn --out correction_cnn.onnx   # CNN on 5x5 neighbourhoods
 
 Per coarse cell, the model reads (u, v, alpha_1) over the (2r+1)^2 cells around it (r = --stencil, case.py's nn_stencil), ordered
-as m_nn_source gathers them (variable, then y offset, then x offset with x fastest), and returns the corrections to the RHS of
+as m_nn gathers them (variable, then y offset, then x offset with x fastest), and returns the corrections to the RHS of
 (rho u, rho v, E) that targets.py measured. That order is a 3-channel image in PyTorch's (C, H, W) layout, so the CNN reshapes
 it and applies two 3x3 convolutions. Scalings are folded into the first and last layers (for the CNN, per channel into the first
 convolution), so MFC passes raw primitives and gets raw rates. Validation holds out whole saves at random.

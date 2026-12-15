@@ -19,6 +19,7 @@ parser.add_argument("--stencil", type=int, default=1, help="The model's neighbou
 parser.add_argument("--riemann", choices=["hll", "hllc"], default="hll", help="Riemann solver (the shipped case uses HLL).")
 parser.add_argument("--Re", type=float, help="Viscous variant: smooth tanh layers of thickness 0.05 and viscosity 1/Re in both fluids.")
 parser.add_argument("--tend", type=float, help="End time (the shipped case stops at 1).")
+parser.add_argument("--heldout", action="store_true", help="Viscous variant only: a different seed perturbation (modes 1 and 2, other phases) for testing.")
 args, _ = parser.parse_known_args()
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -32,6 +33,10 @@ if args.Re:
     # against. This variant smooths the shipped case's jumps into tanh layers, as they do, and keeps everything else: densities
     # 1 and 2, velocities -0.5 and 0.5, and hcid 207's perturbation, now written out because one smooth patch replaces two.
     eps, a, sig = 1e-6, 0.05, 0.05 / 2**0.5
+    lower, upper = (f"exp(-(y - {y0})**2/(2*{sig}**2))" for y0 in (0.25, 0.75))
+    vel_y = f"0.1*sin(4*pi*x)*({lower} + {upper})"
+    if args.heldout:  # half the amplitude, and each layer seeded with one and two wavelengths at its own phases
+        vel_y = f"0.05*(sin(2*pi*x) + sin(4*pi*x + 1.3))*{lower} + 0.05*(sin(2*pi*x + 2.1) + sin(4*pi*x))*{upper}"
     band = f"0.5*(tanh((y - 0.25)/{a}) - tanh((y - 0.75)/{a}))"  # 0 outside the strip, 1 inside
     alpha2 = f"({eps} + {1 - 2 * eps}*{band})"
     for key in [k for k in case if k.startswith("patch_icpp(")]:
@@ -52,7 +57,7 @@ if args.Re:
                 "alpha_rho(1)": f"1 - {alpha2}",
                 "alpha_rho(2)": f"2*{alpha2}",
                 "vel(1)": f"-0.5 + {band}",
-                "vel(2)": f"0.1*sin(4*pi*x)*(exp(-(y - 0.25)**2/(2*{sig}**2)) + exp(-(y - 0.75)**2/(2*{sig}**2)))",
+                "vel(2)": vel_y,
             }.items()
         }
     )

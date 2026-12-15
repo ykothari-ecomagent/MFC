@@ -209,12 +209,15 @@ PHYSICS_DOCS = {
         ),
     },
     "check_nn_source": {
-        "title": "Learned Source Term",
+        "title": "Learned Source Term or Curvature",
         "category": "Source Terms",
         "explanation": (
             "nn_source adds an ONNX model's outputs, compiled in through roseNNa, to the RHS. nn_in and nn_out must be set "
             "contiguously from index 1, with entries >= 1; their counts must equal the model's input and output widths, "
-            "which the toolchain checks when it generates the model."
+            "which the toolchain checks when it generates the model. A recurrent model (nn_state > 0) keeps its state per "
+            "base-grid cell and does not write it to restart files, so it runs without AMR and from t = 0 only. nn_curvature instead takes the balanced-force (CSF) surface "
+            "tension's curvature from the model, which reads the colour function over nn_stencil: it requires surface_tension_model "
+            "= 2 on a Cartesian grid, without AMR, nn_state, nn_in or nn_out, and not together with nn_source."
         ),
     },
     # Numerical Schemes
@@ -3202,7 +3205,27 @@ class CaseValidator:
                     self.prohibit(tw_out <= 0.0, f"Wall temperature bc_{dir}%Twall_out must be strictly positive for thermodynamics (got {tw_out}).")
 
     def check_nn_source(self):
-        """Checks the learned source term's variable indices (the model's widths are checked when it is generated)"""
+        """Checks a learned model: the source term's variable indices, the curvature's surface tension model, or the learned
+        equation of state's fluid (the model's widths are checked when it is generated)"""
+        if self.get("nn_eos", "F") == "T":
+            neos, fluid = "nn_eos (a learned equation of state)", self.get("nn_eos_fluid", 1)
+            self.prohibit(self.get("nn_source", "F") == "T" or self.get("nn_curvature", "F") == "T", f"{neos} cannot be combined with nn_source or nn_curvature: one model is compiled in")
+            self.prohibit(not 1 <= fluid <= (self.get("num_fluids") or 1), f"{neos}: nn_eos_fluid must be a fluid index in 1..num_fluids")
+            state_dependent = {f.value for f in EOS_FAMILIES if f.state_dependent}
+            self.prohibit(self.get(f"fluid_pp({fluid})%eos") not in state_dependent, f"{neos} replaces a density-dependent EOS (Mie-Gruneisen, JWL or Vinet): fluid {fluid}'s is not one")
+            for name in ("nn_stencil", "nn_state", "nn_in(1)", "nn_out(1)"):
+                self.prohibit(self.get(name) not in (None, 0), f"{neos} reads the density and returns the EOS coefficients: do not set {name}")
+            return
+        if self.get("nn_curvature", "F") == "T":
+            ncurv = "nn_curvature (a learned CSF curvature)"
+            self.prohibit(self.get("nn_source", "F") == "T", "nn_source and nn_curvature cannot both be set: one model is compiled in")
+            self.prohibit(self.get("surface_tension", "F") != "T" or self.get("surface_tension_model") != 2, f"{ncurv} requires surface_tension = T and surface_tension_model = 2")
+            self.prohibit(self.get("nn_stencil", 0) < 1, f"{ncurv} requires nn_stencil >= 1: it reads the colour function around each cell")
+            self.prohibit(self.get("nn_state", 0) != 0, f"{ncurv} does not take nn_state")
+            self.prohibit(self.get("nn_in(1)") is not None or self.get("nn_out(1)") is not None, f"{ncurv} reads the colour function and sets the curvature: do not set nn_in or nn_out")
+            self.prohibit(self.get("cyl_coord", "F") == "T", f"{ncurv} supports Cartesian grids only: its estimate has no azimuthal term")
+            self.prohibit(self.get("amr", "F") == "T", f"{ncurv} does not support AMR: it reads the neighbouring cells")
+            return
         if self.get("nn_source", "F") != "T":
             return
         for name in ("nn_in", "nn_out"):
@@ -3212,6 +3235,11 @@ class CaseValidator:
             self.prohibit(any(v < 1 for v in values[:count]), f"{name} entries must be variable indices >= 1")
         self.prohibit(self.get("nn_stencil", 0) < 0, "nn_stencil must be >= 0")
         self.prohibit(self.get("nn_state", 0) < 0, "nn_state must be >= 0")
+        if (self.get("nn_state", 0) or 0) > 0:
+            nstate = "nn_state (a recurrent model's per-cell state)"
+            self.prohibit(self.get("amr", "F") == "T", f"{nstate} does not support AMR: the state is kept per base-grid cell")
+            restarting = (self.get("t_step_start") or 0) > 0 or (self.get("n_start") or 0) > 0
+            self.prohibit(restarting, f"{nstate} is not written to restart files: a restart would resume it from zero")
 
     def check_reactive_burn(self):
         """Checks condensed-phase reactive-burn constraints"""

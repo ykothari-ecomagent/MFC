@@ -459,6 +459,16 @@ DEPENDENCIES = {
             "requires": ["nn_model_file", "nn_in(1)", "nn_out(1)"],
         }
     },
+    "nn_curvature": {
+        "when_true": {
+            "requires": ["nn_model_file", "nn_stencil"],
+        }
+    },
+    "nn_eos": {
+        "when_true": {
+            "requires": ["nn_model_file"],
+        }
+    },
     "qbmm": {
         "when_true": {
             "recommends": ["bubbles_euler"],
@@ -713,8 +723,11 @@ def _load():
         _r(f"rburn%{a}", REAL, {"reactive_burn"})
     _r("rburn%substeps", INT, {"reactive_burn"})
 
-    # Learned source term (an ONNX model compiled in through roseNNa)
+    # Learned models (an ONNX model compiled in through roseNNa): a source term, the CSF curvature, or a fluid's equation of state
     _r("nn_source", LOG, {"nn_source"})
+    _r("nn_curvature", LOG, {"nn_source", "surface_tension"})
+    _r("nn_eos", LOG, {"nn_source"})
+    _r("nn_eos_fluid", INT, {"nn_source"})
     _r("nn_model_file", STR, {"nn_source"})
     _r("nn_stencil", INT, {"nn_source"})
     _r("nn_state", INT, {"nn_source"})
@@ -1535,7 +1548,7 @@ _nv(_PRE_POST, "num_fluids", "weno_order", "recon_type", "muscl_order", "mhd", "
 # sigR: the QBMM moment initialization, which simulation also runs on AMR blocks
 _nv(_ALL, "sigR")
 _nv(_ALL, "reactive_burn", "rburn")
-_nv(_SIM, "nn_source", "nn_in", "nn_out", "nn_out_positive")
+_nv(_SIM, "nn_source", "nn_curvature", "nn_in", "nn_out", "nn_out_positive")
 _nv(_PRE_SIM, "ib_airfoil")
 _nv(_PRE_SIM, "stl_models", "num_stl_models")
 # Initial condition patch inputs: read by pre_process and simulation, declared

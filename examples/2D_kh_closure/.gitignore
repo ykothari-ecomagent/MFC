@@ -2,3 +2,4 @@
 *.npy
 runs/*/*
 !runs/*/case.py
+*.pt

@@ -1,0 +1,76 @@
+% !TEX root = ./rt_fields.tex
+% Heavy-fluid volume fraction of the truth run at four times (a-d) and the trained network's difference from it at the last
+% (e), cropped to the mixing zone. Images: ../compare.py --export data (no text in them; all text here is vector).
+% Build: tectonic -X compile rt_fields.tex (or latexmk -pdf rt_fields.tex)
+\input{tikz_preamble}
+\input{data/meta}
+
+% Panel width; the height follows from the crop so cells stay square.
+\newlength{\fieldw}
+\newlength{\fieldh}
+\setlength{\fieldw}{1.8cm}
+\pgfmathsetlength{\fieldh}{((\rtyhi) - (\rtylo)) / ((\rtxhi) - (\rtxlo)) * \fieldw}
+
+\pgfplotsset{
+    field/.style={
+        standard,
+        width=\fieldw,
+        height=\fieldh,
+        enlarge x limits=0,
+        enlarge y limits=0,
+        axis on top,
+        clip mode=individual,  % clip the images, not the time labels above the panels
+        xmin=\rtxlo,
+        xmax=\rtxhi,
+        ymin=\rtylo,
+        ymax=\rtyhi,
+        xtick={-0.1, 0, 0.1},
+        ytick distance=0.2,
+    },
+    vertical bar/.style={colorbar, colorbar style={width=0.15cm, ylabel={#1}, ylabel near ticks}},
+}
+% A field panel: image, time macro, label
+\newcommand{\fieldpanel}[3]{
+    \addplot graphics[xmin=\rtxlo, xmax=\rtxhi, ymin=\rtylo, ymax=\rtyhi] {data/#1.png};
+    \node[anchor=south] at (rel axis cs:0.5,1) {$t = #2$~\unit{\second}};
+    \node[anchor=south west] at (rel axis cs:0.03,0.01) {#3};
+}
+\newcommand{\xlabelunder}[2]{\node[anchor=north, font=\small] at ($(#1.outer south)!0.5!(#2.outer south)$) {$x$ (\unit{\meter})};}
+
+\begin{document}
+\pagestyle{empty}
+
+\begin{tikzpicture}
+    \begin{groupplot}[
+        field,
+        group style={group size=4 by 1, horizontal sep=0.8cm, yticklabels at=edge left, ylabels at=edge left},
+        ylabel={$y$ (\unit{\meter})},
+        colormap={whiteblack}{gray(0cm)=(1); gray(1cm)=(0)},
+        point meta min=0,
+        point meta max=1,
+        ]
+        \nextgroupplot \fieldpanel{alpha_truth_1}{\rtta}{(a)}
+        \nextgroupplot \fieldpanel{alpha_truth_2}{\rttb}{(b)}
+        \nextgroupplot \fieldpanel{alpha_truth_3}{\rttc}{(c)}
+        \nextgroupplot[vertical bar={$\alpha_1$}, colorbar style={ytick={0, 0.5, 1}}] \fieldpanel{alpha_truth_4}{\rttd}{(d)}
+    \end{groupplot}
+    \xlabelunder{group c1r1}{group c4r1}
+
+    \begin{axis}[
+        field,
+        name=diff,
+        at={($(group c4r1.east) + (2.2cm, 0)$)},
+        anchor=west,
+        yticklabels={},
+        colormap={bwr}{rgb255(0cm)=(37,91,207); rgb255(1cm)=(255,255,255); rgb255(2cm)=(207,37,37)},
+        point meta min=-\rtdmax,
+        point meta max=\rtdmax,
+        vertical bar={$\alpha_1 - \alpha_1^{\mathrm{truth}}$},
+        colorbar style={ytick={-\rtdmax, 0, \rtdmax}, scaled y ticks=false, yticklabel style={/pgf/number format/fixed}},
+        ]
+        \fieldpanel{alpha_diff}{\rttd}{(e)}
+    \end{axis}
+    \xlabelunder{diff}{diff}
+\end{tikzpicture}
+
+\end{document}

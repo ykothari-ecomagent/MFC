@@ -1,0 +1,544 @@
+mfc: Starting...
+mfc: OK > (venv) Entered the Python 3.11.9 virtual environment (3.9-3.14).
+
+      .=++*:          -+*+=.        | yashkothari@Yashs-MacBook-Pro.local [Darwin]
+     :+   -*-        ==   =* .      | --------------------------------------------
+   :*+      ==      ++    .+-       | 
+  :*##-.....:*+   .#%+++=--+=:::.   | --jobs 8
+  -=-++-======#=--**+++==+*++=::-:. | --mpi --no-gpu --no-debug --no-reldebug --no-gcov --no-unified --no-single --no-mixed --no-fastmath
+ .:++=----------====+*= ==..:%..... | --targets pre_process and simulation
+  .:-=++++===--==+=-+=   +.  :=     | 
+  +#=::::::::=%=. -+:    =+   *:    | ------------------------------------------------------------------
+ .*=-=*=..    :=+*+:      -...--    | $ ./mfc.sh (build, run, test, clean, new, validate, params) --help
+
+ Acquiring /Users/yashkothari/Documents/GitHub/MFC/examples/2D_csf_curvature_cnn/runs/static_cnn/case.py...
+ Acquiring /Users/yashkothari/Documents/GitHub/MFC/examples/2D_csf_curvature_cnn/runs/static_cnn/case.py...
+ Build | syscheck, syscheck, pre_process, and simulation
+
+ Generating case.fpp.
+   Writing a (new) custom case.fpp file.
+   Writing a (new) custom thermochem.fpp file.
+   Building syscheck with -j 8
+   Building syscheck...
+   ✓ Built syscheck
+
+   Installing syscheck...
+   ✓ Installed syscheck
+
+ Generating case.fpp.
+   Writing a (new) custom case.fpp file.
+   Writing a (new) custom thermochem.fpp file.
+   Building pre_process with -j 8
+   Building pre_process...
+   ✓ Built pre_process
+
+   Installing pre_process...
+   ✓ Installed pre_process
+
+ Generating case.fpp.
+   Writing a (new) custom case.fpp file.
+   Generated nn_model from /Users/yashkothari/Documents/GitHub/MFC/examples/2D_csf_curvature_cnn/curvature_cnn.onnx (81 inputs, 1 outputs).
+   Writing a (new) custom nn.fpp file.
+   Writing a (new) custom thermochem.fpp file.
+   Building simulation with -j 8
+   Building simulation...
+   ✓ Built simulation
+
+   Installing simulation...
+   ✓ Installed simulation
+
+ Run
+   Using queue system Interactive.
+   Using baked-in template for default.
+   Generating input files for syscheck...
+     Generating syscheck.inp:
+       INFO: Forwarded 0/76 parameters.
+    
+     Generating case.fpp.
+       Writing a (new) custom case.fpp file.
+       Writing a (new) custom thermochem.fpp file.
+   Generating input files for pre_process...
+     Generating pre_process.inp:
+       INFO: Forwarded 57/76 parameters.
+    
+     Generating case.fpp.
+       Writing a (new) custom case.fpp file.
+       Writing a (new) custom thermochem.fpp file.
+   Generating input files for simulation...
+     Generating simulation.inp:
+       INFO: Forwarded 68/76 parameters.
+    
+     Generating case.fpp.
+       Writing a (new) custom case.fpp file.
+       Generated nn_model from /Users/yashkothari/Documents/GitHub/MFC/examples/2D_csf_curvature_cnn/curvature_cnn.onnx (81 inputs, 1 outputs).
+       Writing a (new) custom nn.fpp file.
+       Writing a (new) custom thermochem.fpp file.
++-----------------------------------------------------------------------------------------------------------+ 
+| MFC case # MFC @ /Users/yashkothari/Documents/GitHub/MFC/examples/2D_csf_curvature_cnn/runs/static_cnn/case.py: |
++-----------------------------------------------------------------------------------------------------------+ 
+| * Start-time     02:08:17                            * Start-date     02:08:17                            |
+| * Partition      N/A                                 * Walltime       01:00:00                            |
+| * Account        N/A                                 * Nodes          1                                   |
+| * Job Name       MFC                                 * Engine         interactive                         |
+| * QoS            N/A                                 * Binary         N/A                                 |
+| * Queue System   Interactive                         * Email          N/A                                 |
++-----------------------------------------------------------------------------------------------------------+ 
+
+mfc: WARNING > This is the default template.
+mfc: WARNING > It is not intended to support all systems and execution engines.
+mfc: WARNING > Consider using a different template via the --computer option if you encounter problems.
+mfc: OK > :) Selected MPI launcher mpirun. Use --binary to override.
+mfc: OK > :) Running syscheck:
+
++ mpirun -np 1 /Users/yashkothari/Documents/GitHub/MFC/build/install/cpu-3dd873661a/bin/syscheck
+ [TEST] MPI: call mpi_init(ierr)
+ [TEST] MPI: call mpi_comm_rank(MPI_COMM_WORLD, rank, ierr)
+ [TEST] MPI: call mpi_barrier(MPI_COMM_WORLD, ierr)
+ [TEST] MPI: call assert(rank >= 0)
+ [TEST] MPI: call mpi_comm_size(MPI_COMM_WORLD, nRanks, ierr)
+ [TEST] MPI: call assert(nRanks > 0 .and. rank < nRanks)
+ [SKIP] ACC: devtype = acc_get_device_type()
+ [SKIP] ACC: num_devices = acc_get_num_devices(devtype)
+ [SKIP] ACC: call assert(num_devices > 0)
+ [SKIP] ACC: call acc_set_device_num(mod(rank, num_devices), devtype)
+ [SKIP] ACC: allocate(arr(1:N))
+ [SKIP] ACC: !$acc enter data create(arr(1:N))
+ [SKIP] ACC: !$acc parallel loop
+ [SKIP] ACC: !$acc update host(arr(1:N))
+ [SKIP] ACC: call assert(nint(sum(arr)) == N*(N + 1)/2)
+ [SKIP] ACC: !$acc exit data delete(arr)
+ [SKIP] OMP: num_devices = omp_get_num_devices()
+ [SKIP] OMP: call assert(num_devices > 0)
+ [SKIP] OMP: call omp_set_default_device(mod(rank, num_devices))
+ [SKIP] OMP: allocate(arr(1:N))
+ [SKIP] OMP: !$omp target enter data map(alloc: arr(1:N))
+ [SKIP] OMP: !$omp target teams distribute parallel do
+ [SKIP] OMP: !$omp target update from(arr(1:N))
+ [SKIP] OMP: call assert(nint(sum(arr)) == N*(N + 1)/2)
+ [SKIP] OMP: !$omp target exit data map(delete: arr(1:N))
+ [TEST] MPI: call mpi_barrier(MPI_COMM_WORLD, ierr)
+ [TEST] MPI: call mpi_finalize(ierr)
+ 
+ Syscheck: PASSED.
+
+mfc: OK > :) Running pre_process:
+
++ mpirun -np 1 /Users/yashkothari/Documents/GitHub/MFC/build/install/cpu-354dd26449/bin/pre_process
+ Pre-processing a 51x51x0 case on 1 rank(s)
+ Processing patch           1
+ Processing patch           2
+ Elapsed Time   1.8119999999999942E-003
+
+mfc: OK > :) Running simulation:
+
++ mpirun -np 1 /Users/yashkothari/Documents/GitHub/MFC/build/install/cpu-4a309b0071/bin/simulation
+ Simulating a regular 51x51x0 case on 1 rank(s) on CPUs.
+ [  0%] step 1 of 401 (t_step 0) t/step  0.00E+00s (avg  0.00E+00s) ETA 0:00:00
+ [  1%] step 2 of 401 (t_step 1) t/step  2.64E-01s (avg  0.00E+00s) ETA 0:00:00
+ [  1%] step 3 of 401 (t_step 2) t/step  2.60E-01s (avg  0.00E+00s) ETA 0:00:00
+ [  1%] step 4 of 401 (t_step 3) t/step  2.60E-01s (avg  2.60E-01s) ETA 0:01:43
+ [  1%] step 5 of 401 (t_step 4) t/step  2.60E-01s (avg  2.60E-01s) ETA 0:01:42
+ [  2%] step 6 of 401 (t_step 5) t/step  2.60E-01s (avg  2.60E-01s) ETA 0:01:42
+ [  2%] step 7 of 401 (t_step 6) t/step  2.60E-01s (avg  2.60E-01s) ETA 0:01:42
+ [  2%] step 8 of 401 (t_step 7) t/step  2.61E-01s (avg  2.60E-01s) ETA 0:01:42
+ [  2%] step 9 of 401 (t_step 8) t/step  2.61E-01s (avg  2.60E-01s) ETA 0:01:42
+ [  3%] step 10 of 401 (t_step 9) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:01:41
+ [  3%] step 11 of 401 (t_step 10) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:41
+ [  3%] step 12 of 401 (t_step 11) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:41
+ [  3%] step 13 of 401 (t_step 12) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:41
+ [  4%] step 14 of 401 (t_step 13) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:40
+ [  4%] step 15 of 401 (t_step 14) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:40
+ [  4%] step 16 of 401 (t_step 15) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:40
+ [  4%] step 17 of 401 (t_step 16) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:40
+ [  5%] step 18 of 401 (t_step 17) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:39
+ [  5%] step 19 of 401 (t_step 18) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:39
+ [  5%] step 20 of 401 (t_step 19) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:39
+ [  5%] step 21 of 401 (t_step 20) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:01:39
+ [  6%] step 22 of 401 (t_step 21) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:38
+ [  6%] step 23 of 401 (t_step 22) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:38
+ [  6%] step 24 of 401 (t_step 23) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:38
+ [  6%] step 25 of 401 (t_step 24) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:38
+ [  7%] step 26 of 401 (t_step 25) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:01:37
+ [  7%] step 27 of 401 (t_step 26) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:37
+ [  7%] step 28 of 401 (t_step 27) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:37
+ [  7%] step 29 of 401 (t_step 28) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:36
+ [  8%] step 30 of 401 (t_step 29) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:36
+ [  8%] step 31 of 401 (t_step 30) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:36
+ [  8%] step 32 of 401 (t_step 31) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:36
+ [  8%] step 33 of 401 (t_step 32) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:35
+ [  9%] step 34 of 401 (t_step 33) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:35
+ [  9%] step 35 of 401 (t_step 34) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:35
+ [  9%] step 36 of 401 (t_step 35) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:35
+ [  9%] step 37 of 401 (t_step 36) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:34
+ [ 10%] step 38 of 401 (t_step 37) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:34
+ [ 10%] step 39 of 401 (t_step 38) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:01:34
+ [ 10%] step 40 of 401 (t_step 39) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:01:34
+ [ 10%] step 41 of 401 (t_step 40) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:33
+ [ 11%] step 42 of 401 (t_step 41) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:33
+ [ 11%] step 43 of 401 (t_step 42) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:33
+ [ 11%] step 44 of 401 (t_step 43) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:33
+ [ 11%] step 45 of 401 (t_step 44) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:32
+ [ 12%] step 46 of 401 (t_step 45) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:32
+ [ 12%] step 47 of 401 (t_step 46) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:32
+ [ 12%] step 48 of 401 (t_step 47) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:31
+ [ 12%] step 49 of 401 (t_step 48) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:31
+ [ 13%] step 50 of 401 (t_step 49) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:01:31
+ [ 13%] step 51 of 401 (t_step 50) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:01:31
+ [ 13%] step 52 of 401 (t_step 51) t/step  2.60E-01s (avg  2.60E-01s) ETA 0:01:30
+ [ 13%] step 53 of 401 (t_step 52) t/step  2.60E-01s (avg  2.60E-01s) ETA 0:01:30
+ [ 14%] step 54 of 401 (t_step 53) t/step  2.63E-01s (avg  2.61E-01s) ETA 0:01:30
+ [ 14%] step 55 of 401 (t_step 54) t/step  2.73E-01s (avg  2.61E-01s) ETA 0:01:30
+ [ 14%] step 56 of 401 (t_step 55) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:29
+ [ 14%] step 57 of 401 (t_step 56) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:01:29
+ [ 15%] step 58 of 401 (t_step 57) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:29
+ [ 15%] step 59 of 401 (t_step 58) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:29
+ [ 15%] step 60 of 401 (t_step 59) t/step  2.63E-01s (avg  2.61E-01s) ETA 0:01:28
+ [ 15%] step 61 of 401 (t_step 60) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:01:28
+ [ 16%] step 62 of 401 (t_step 61) t/step  2.67E-01s (avg  2.61E-01s) ETA 0:01:28
+ [ 16%] step 63 of 401 (t_step 62) t/step  2.73E-01s (avg  2.61E-01s) ETA 0:01:28
+ [ 16%] step 64 of 401 (t_step 63) t/step  2.67E-01s (avg  2.61E-01s) ETA 0:01:28
+ [ 16%] step 65 of 401 (t_step 64) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:01:27
+ [ 17%] step 66 of 401 (t_step 65) t/step  3.08E-01s (avg  2.62E-01s) ETA 0:01:27
+ [ 17%] step 67 of 401 (t_step 66) t/step  2.65E-01s (avg  2.62E-01s) ETA 0:01:27
+ [ 17%] step 68 of 401 (t_step 67) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:01:27
+ [ 17%] step 69 of 401 (t_step 68) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:26
+ [ 18%] step 70 of 401 (t_step 69) t/step  2.74E-01s (avg  2.62E-01s) ETA 0:01:26
+ [ 18%] step 71 of 401 (t_step 70) t/step  2.79E-01s (avg  2.62E-01s) ETA 0:01:26
+ [ 18%] step 72 of 401 (t_step 71) t/step  2.85E-01s (avg  2.63E-01s) ETA 0:01:26
+ [ 18%] step 73 of 401 (t_step 72) t/step  2.72E-01s (avg  2.63E-01s) ETA 0:01:26
+ [ 19%] step 74 of 401 (t_step 73) t/step  2.74E-01s (avg  2.63E-01s) ETA 0:01:26
+ [ 19%] step 75 of 401 (t_step 74) t/step  2.66E-01s (avg  2.63E-01s) ETA 0:01:25
+ [ 19%] step 76 of 401 (t_step 75) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:25
+ [ 19%] step 77 of 401 (t_step 76) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:25
+ [ 20%] step 78 of 401 (t_step 77) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:24
+ [ 20%] step 79 of 401 (t_step 78) t/step  2.83E-01s (avg  2.63E-01s) ETA 0:01:24
+ [ 20%] step 80 of 401 (t_step 79) t/step  2.90E-01s (avg  2.64E-01s) ETA 0:01:24
+ [ 20%] step 81 of 401 (t_step 80) t/step  2.64E-01s (avg  2.64E-01s) ETA 0:01:24
+ [ 21%] step 82 of 401 (t_step 81) t/step  2.61E-01s (avg  2.64E-01s) ETA 0:01:24
+ [ 21%] step 83 of 401 (t_step 82) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:23
+ [ 21%] step 84 of 401 (t_step 83) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:23
+ [ 21%] step 85 of 401 (t_step 84) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:23
+ [ 22%] step 86 of 401 (t_step 85) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:22
+ [ 22%] step 87 of 401 (t_step 86) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:22
+ [ 22%] step 88 of 401 (t_step 87) t/step  2.65E-01s (avg  2.63E-01s) ETA 0:01:22
+ [ 22%] step 89 of 401 (t_step 88) t/step  2.66E-01s (avg  2.63E-01s) ETA 0:01:22
+ [ 23%] step 90 of 401 (t_step 89) t/step  2.67E-01s (avg  2.63E-01s) ETA 0:01:21
+ [ 23%] step 91 of 401 (t_step 90) t/step  2.64E-01s (avg  2.63E-01s) ETA 0:01:21
+ [ 23%] step 92 of 401 (t_step 91) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:21
+ [ 23%] step 93 of 401 (t_step 92) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:21
+ [ 24%] step 94 of 401 (t_step 93) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:20
+ [ 24%] step 95 of 401 (t_step 94) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:20
+ [ 24%] step 96 of 401 (t_step 95) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:20
+ [ 24%] step 97 of 401 (t_step 96) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:20
+ [ 25%] step 98 of 401 (t_step 97) t/step  2.65E-01s (avg  2.63E-01s) ETA 0:01:19
+ [ 25%] step 99 of 401 (t_step 98) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:19
+ [ 25%] step 100 of 401 (t_step 99) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:19
+ [ 25%] step 101 of 401 (t_step 100) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:18
+ [ 26%] step 102 of 401 (t_step 101) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:18
+ [ 26%] step 103 of 401 (t_step 102) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:18
+ [ 26%] step 104 of 401 (t_step 103) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:18
+ [ 26%] step 105 of 401 (t_step 104) t/step  2.75E-01s (avg  2.63E-01s) ETA 0:01:17
+ [ 27%] step 106 of 401 (t_step 105) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:17
+ [ 27%] step 107 of 401 (t_step 106) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:17
+ [ 27%] step 108 of 401 (t_step 107) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:17
+ [ 27%] step 109 of 401 (t_step 108) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:16
+ [ 28%] step 110 of 401 (t_step 109) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:16
+ [ 28%] step 111 of 401 (t_step 110) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:16
+ [ 28%] step 112 of 401 (t_step 111) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:16
+ [ 28%] step 113 of 401 (t_step 112) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:15
+ [ 29%] step 114 of 401 (t_step 113) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:15
+ [ 29%] step 115 of 401 (t_step 114) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:15
+ [ 29%] step 116 of 401 (t_step 115) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:14
+ [ 29%] step 117 of 401 (t_step 116) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:14
+ [ 30%] step 118 of 401 (t_step 117) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:14
+ [ 30%] step 119 of 401 (t_step 118) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:14
+ [ 30%] step 120 of 401 (t_step 119) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:13
+ [ 30%] step 121 of 401 (t_step 120) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:13
+ [ 31%] step 122 of 401 (t_step 121) t/step  2.61E-01s (avg  2.63E-01s) ETA 0:01:13
+ [ 31%] step 123 of 401 (t_step 122) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:13
+ [ 31%] step 124 of 401 (t_step 123) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:12
+ [ 31%] step 125 of 401 (t_step 124) t/step  2.59E-01s (avg  2.63E-01s) ETA 0:01:12
+ [ 32%] step 126 of 401 (t_step 125) t/step  2.59E-01s (avg  2.63E-01s) ETA 0:01:12
+ [ 32%] step 127 of 401 (t_step 126) t/step  2.59E-01s (avg  2.63E-01s) ETA 0:01:12
+ [ 32%] step 128 of 401 (t_step 127) t/step  2.59E-01s (avg  2.63E-01s) ETA 0:01:11
+ [ 32%] step 129 of 401 (t_step 128) t/step  2.59E-01s (avg  2.63E-01s) ETA 0:01:11
+ [ 33%] step 130 of 401 (t_step 129) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:11
+ [ 33%] step 131 of 401 (t_step 130) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:10
+ [ 33%] step 132 of 401 (t_step 131) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:10
+ [ 33%] step 133 of 401 (t_step 132) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:10
+ [ 34%] step 134 of 401 (t_step 133) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:10
+ [ 34%] step 135 of 401 (t_step 134) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:09
+ [ 34%] step 136 of 401 (t_step 135) t/step  2.62E-01s (avg  2.63E-01s) ETA 0:01:09
+ [ 34%] step 137 of 401 (t_step 136) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:09
+ [ 35%] step 138 of 401 (t_step 137) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:09
+ [ 35%] step 139 of 401 (t_step 138) t/step  2.59E-01s (avg  2.63E-01s) ETA 0:01:08
+ [ 35%] step 140 of 401 (t_step 139) t/step  2.60E-01s (avg  2.63E-01s) ETA 0:01:08
+ [ 35%] step 141 of 401 (t_step 140) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:08
+ [ 36%] step 142 of 401 (t_step 141) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:01:07
+ [ 36%] step 143 of 401 (t_step 142) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:01:07
+ [ 36%] step 144 of 401 (t_step 143) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:07
+ [ 36%] step 145 of 401 (t_step 144) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:07
+ [ 37%] step 146 of 401 (t_step 145) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:06
+ [ 37%] step 147 of 401 (t_step 146) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:06
+ [ 37%] step 148 of 401 (t_step 147) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:06
+ [ 37%] step 149 of 401 (t_step 148) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:06
+ [ 38%] step 150 of 401 (t_step 149) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:01:05
+ [ 38%] step 151 of 401 (t_step 150) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:05
+ [ 38%] step 152 of 401 (t_step 151) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:05
+ [ 38%] step 153 of 401 (t_step 152) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:01:05
+ [ 39%] step 154 of 401 (t_step 153) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:04
+ [ 39%] step 155 of 401 (t_step 154) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:01:04
+ [ 39%] step 156 of 401 (t_step 155) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:04
+ [ 39%] step 157 of 401 (t_step 156) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:03
+ [ 40%] step 158 of 401 (t_step 157) t/step  2.59E-01s (avg  2.62E-01s) ETA 0:01:03
+ [ 40%] step 159 of 401 (t_step 158) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:03
+ [ 40%] step 160 of 401 (t_step 159) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:03
+ [ 40%] step 161 of 401 (t_step 160) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:01:02
+ [ 41%] step 162 of 401 (t_step 161) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:02
+ [ 41%] step 163 of 401 (t_step 162) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:02
+ [ 41%] step 164 of 401 (t_step 163) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:02
+ [ 41%] step 165 of 401 (t_step 164) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:01:01
+ [ 42%] step 166 of 401 (t_step 165) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:01:01
+ [ 42%] step 167 of 401 (t_step 166) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:01
+ [ 42%] step 168 of 401 (t_step 167) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:01
+ [ 42%] step 169 of 401 (t_step 168) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:01:00
+ [ 43%] step 170 of 401 (t_step 169) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:00
+ [ 43%] step 171 of 401 (t_step 170) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:00
+ [ 43%] step 172 of 401 (t_step 171) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:01:00
+ [ 43%] step 173 of 401 (t_step 172) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:59
+ [ 44%] step 174 of 401 (t_step 173) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:00:59
+ [ 44%] step 175 of 401 (t_step 174) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:59
+ [ 44%] step 176 of 401 (t_step 175) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:58
+ [ 44%] step 177 of 401 (t_step 176) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:58
+ [ 45%] step 178 of 401 (t_step 177) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:58
+ [ 45%] step 179 of 401 (t_step 178) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:58
+ [ 45%] step 180 of 401 (t_step 179) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:57
+ [ 45%] step 181 of 401 (t_step 180) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:57
+ [ 46%] step 182 of 401 (t_step 181) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:57
+ [ 46%] step 183 of 401 (t_step 182) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:57
+ [ 46%] step 184 of 401 (t_step 183) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:56
+ [ 46%] step 185 of 401 (t_step 184) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:56
+ [ 47%] step 186 of 401 (t_step 185) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:56
+ [ 47%] step 187 of 401 (t_step 186) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:56
+ [ 47%] step 188 of 401 (t_step 187) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:55
+ [ 47%] step 189 of 401 (t_step 188) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:55
+ [ 48%] step 190 of 401 (t_step 189) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:55
+ [ 48%] step 191 of 401 (t_step 190) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:55
+ [ 48%] step 192 of 401 (t_step 191) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:54
+ [ 48%] step 193 of 401 (t_step 192) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:54
+ [ 49%] step 194 of 401 (t_step 193) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:00:54
+ [ 49%] step 195 of 401 (t_step 194) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:53
+ [ 49%] step 196 of 401 (t_step 195) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:53
+ [ 49%] step 197 of 401 (t_step 196) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:53
+ [ 50%] step 198 of 401 (t_step 197) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:53
+ [ 50%] step 199 of 401 (t_step 198) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:52
+ [ 50%] step 200 of 401 (t_step 199) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:52
+ [ 50%] step 201 of 401 (t_step 200) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:52
+ [ 51%] step 202 of 401 (t_step 201) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:52
+ [ 51%] step 203 of 401 (t_step 202) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:51
+ [ 51%] step 204 of 401 (t_step 203) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:51
+ [ 51%] step 205 of 401 (t_step 204) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:51
+ [ 52%] step 206 of 401 (t_step 205) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:51
+ [ 52%] step 207 of 401 (t_step 206) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:50
+ [ 52%] step 208 of 401 (t_step 207) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:50
+ [ 52%] step 209 of 401 (t_step 208) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:00:50
+ [ 53%] step 210 of 401 (t_step 209) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:50
+ [ 53%] step 211 of 401 (t_step 210) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:49
+ [ 53%] step 212 of 401 (t_step 211) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:49
+ [ 53%] step 213 of 401 (t_step 212) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:00:49
+ [ 54%] step 214 of 401 (t_step 213) t/step  2.63E-01s (avg  2.62E-01s) ETA 0:00:48
+ [ 54%] step 215 of 401 (t_step 214) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:48
+ [ 54%] step 216 of 401 (t_step 215) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:48
+ [ 54%] step 217 of 401 (t_step 216) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:48
+ [ 55%] step 218 of 401 (t_step 217) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:47
+ [ 55%] step 219 of 401 (t_step 218) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:00:47
+ [ 55%] step 220 of 401 (t_step 219) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:47
+ [ 55%] step 221 of 401 (t_step 220) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:47
+ [ 56%] step 222 of 401 (t_step 221) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:46
+ [ 56%] step 223 of 401 (t_step 222) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:46
+ [ 56%] step 224 of 401 (t_step 223) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:46
+ [ 56%] step 225 of 401 (t_step 224) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:46
+ [ 57%] step 226 of 401 (t_step 225) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:45
+ [ 57%] step 227 of 401 (t_step 226) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:45
+ [ 57%] step 228 of 401 (t_step 227) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:45
+ [ 57%] step 229 of 401 (t_step 228) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:45
+ [ 58%] step 230 of 401 (t_step 229) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:44
+ [ 58%] step 231 of 401 (t_step 230) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:44
+ [ 58%] step 232 of 401 (t_step 231) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:00:44
+ [ 58%] step 233 of 401 (t_step 232) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:43
+ [ 59%] step 234 of 401 (t_step 233) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:43
+ [ 59%] step 235 of 401 (t_step 234) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:43
+ [ 59%] step 236 of 401 (t_step 235) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:43
+ [ 59%] step 237 of 401 (t_step 236) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:42
+ [ 60%] step 238 of 401 (t_step 237) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:42
+ [ 60%] step 239 of 401 (t_step 238) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:42
+ [ 60%] step 240 of 401 (t_step 239) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:42
+ [ 60%] step 241 of 401 (t_step 240) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:41
+ [ 61%] step 242 of 401 (t_step 241) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:41
+ [ 61%] step 243 of 401 (t_step 242) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:41
+ [ 61%] step 244 of 401 (t_step 243) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:41
+ [ 61%] step 245 of 401 (t_step 244) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:40
+ [ 62%] step 246 of 401 (t_step 245) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:40
+ [ 62%] step 247 of 401 (t_step 246) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:40
+ [ 62%] step 248 of 401 (t_step 247) t/step  2.59E-01s (avg  2.62E-01s) ETA 0:00:40
+ [ 62%] step 249 of 401 (t_step 248) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:39
+ [ 63%] step 250 of 401 (t_step 249) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:39
+ [ 63%] step 251 of 401 (t_step 250) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:39
+ [ 63%] step 252 of 401 (t_step 251) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:00:38
+ [ 63%] step 253 of 401 (t_step 252) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:38
+ [ 64%] step 254 of 401 (t_step 253) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:38
+ [ 64%] step 255 of 401 (t_step 254) t/step  2.59E-01s (avg  2.62E-01s) ETA 0:00:38
+ [ 64%] step 256 of 401 (t_step 255) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:37
+ [ 64%] step 257 of 401 (t_step 256) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:37
+ [ 65%] step 258 of 401 (t_step 257) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:37
+ [ 65%] step 259 of 401 (t_step 258) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:37
+ [ 65%] step 260 of 401 (t_step 259) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:36
+ [ 65%] step 261 of 401 (t_step 260) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:36
+ [ 66%] step 262 of 401 (t_step 261) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:36
+ [ 66%] step 263 of 401 (t_step 262) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:36
+ [ 66%] step 264 of 401 (t_step 263) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:35
+ [ 66%] step 265 of 401 (t_step 264) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:35
+ [ 67%] step 266 of 401 (t_step 265) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:35
+ [ 67%] step 267 of 401 (t_step 266) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:35
+ [ 67%] step 268 of 401 (t_step 267) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:34
+ [ 67%] step 269 of 401 (t_step 268) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:34
+ [ 68%] step 270 of 401 (t_step 269) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:34
+ [ 68%] step 271 of 401 (t_step 270) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:33
+ [ 68%] step 272 of 401 (t_step 271) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:33
+ [ 68%] step 273 of 401 (t_step 272) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:33
+ [ 69%] step 274 of 401 (t_step 273) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:33
+ [ 69%] step 275 of 401 (t_step 274) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:32
+ [ 69%] step 276 of 401 (t_step 275) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:32
+ [ 69%] step 277 of 401 (t_step 276) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:32
+ [ 70%] step 278 of 401 (t_step 277) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:32
+ [ 70%] step 279 of 401 (t_step 278) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:31
+ [ 70%] step 280 of 401 (t_step 279) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:31
+ [ 70%] step 281 of 401 (t_step 280) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:31
+ [ 71%] step 282 of 401 (t_step 281) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:31
+ [ 71%] step 283 of 401 (t_step 282) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:30
+ [ 71%] step 284 of 401 (t_step 283) t/step  2.63E-01s (avg  2.61E-01s) ETA 0:00:30
+ [ 71%] step 285 of 401 (t_step 284) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:30
+ [ 72%] step 286 of 401 (t_step 285) t/step  2.66E-01s (avg  2.61E-01s) ETA 0:00:30
+ [ 72%] step 287 of 401 (t_step 286) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:29
+ [ 72%] step 288 of 401 (t_step 287) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:29
+ [ 72%] step 289 of 401 (t_step 288) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:29
+ [ 73%] step 290 of 401 (t_step 289) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:29
+ [ 73%] step 291 of 401 (t_step 290) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:28
+ [ 73%] step 292 of 401 (t_step 291) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:28
+ [ 73%] step 293 of 401 (t_step 292) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:28
+ [ 74%] step 294 of 401 (t_step 293) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:27
+ [ 74%] step 295 of 401 (t_step 294) t/step  2.67E-01s (avg  2.61E-01s) ETA 0:00:27
+ [ 74%] step 296 of 401 (t_step 295) t/step  2.84E-01s (avg  2.61E-01s) ETA 0:00:27
+ [ 74%] step 297 of 401 (t_step 296) t/step  2.65E-01s (avg  2.61E-01s) ETA 0:00:27
+ [ 75%] step 298 of 401 (t_step 297) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:26
+ [ 75%] step 299 of 401 (t_step 298) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:26
+ [ 75%] step 300 of 401 (t_step 299) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:26
+ [ 75%] step 301 of 401 (t_step 300) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:26
+ [ 76%] step 302 of 401 (t_step 301) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:25
+ [ 76%] step 303 of 401 (t_step 302) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:25
+ [ 76%] step 304 of 401 (t_step 303) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:25
+ [ 76%] step 305 of 401 (t_step 304) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:25
+ [ 77%] step 306 of 401 (t_step 305) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:24
+ [ 77%] step 307 of 401 (t_step 306) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:24
+ [ 77%] step 308 of 401 (t_step 307) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:24
+ [ 77%] step 309 of 401 (t_step 308) t/step  2.63E-01s (avg  2.61E-01s) ETA 0:00:24
+ [ 78%] step 310 of 401 (t_step 309) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:23
+ [ 78%] step 311 of 401 (t_step 310) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:23
+ [ 78%] step 312 of 401 (t_step 311) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:23
+ [ 78%] step 313 of 401 (t_step 312) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:23
+ [ 79%] step 314 of 401 (t_step 313) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:22
+ [ 79%] step 315 of 401 (t_step 314) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:22
+ [ 79%] step 316 of 401 (t_step 315) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:22
+ [ 79%] step 317 of 401 (t_step 316) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:21
+ [ 80%] step 318 of 401 (t_step 317) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:21
+ [ 80%] step 319 of 401 (t_step 318) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:21
+ [ 80%] step 320 of 401 (t_step 319) t/step  2.63E-01s (avg  2.61E-01s) ETA 0:00:21
+ [ 80%] step 321 of 401 (t_step 320) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:20
+ [ 81%] step 322 of 401 (t_step 321) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:20
+ [ 81%] step 323 of 401 (t_step 322) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:20
+ [ 81%] step 324 of 401 (t_step 323) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:20
+ [ 81%] step 325 of 401 (t_step 324) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:19
+ [ 82%] step 326 of 401 (t_step 325) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:19
+ [ 82%] step 327 of 401 (t_step 326) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:19
+ [ 82%] step 328 of 401 (t_step 327) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:19
+ [ 82%] step 329 of 401 (t_step 328) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:18
+ [ 83%] step 330 of 401 (t_step 329) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:18
+ [ 83%] step 331 of 401 (t_step 330) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:18
+ [ 83%] step 332 of 401 (t_step 331) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:18
+ [ 83%] step 333 of 401 (t_step 332) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:17
+ [ 84%] step 334 of 401 (t_step 333) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:17
+ [ 84%] step 335 of 401 (t_step 334) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:17
+ [ 84%] step 336 of 401 (t_step 335) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:16
+ [ 84%] step 337 of 401 (t_step 336) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:16
+ [ 85%] step 338 of 401 (t_step 337) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:16
+ [ 85%] step 339 of 401 (t_step 338) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:16
+ [ 85%] step 340 of 401 (t_step 339) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:15
+ [ 85%] step 341 of 401 (t_step 340) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:15
+ [ 86%] step 342 of 401 (t_step 341) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:15
+ [ 86%] step 343 of 401 (t_step 342) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:15
+ [ 86%] step 344 of 401 (t_step 343) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:14
+ [ 86%] step 345 of 401 (t_step 344) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:14
+ [ 87%] step 346 of 401 (t_step 345) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:14
+ [ 87%] step 347 of 401 (t_step 346) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:14
+ [ 87%] step 348 of 401 (t_step 347) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:13
+ [ 87%] step 349 of 401 (t_step 348) t/step  2.67E-01s (avg  2.61E-01s) ETA 0:00:13
+ [ 88%] step 350 of 401 (t_step 349) t/step  2.75E-01s (avg  2.61E-01s) ETA 0:00:13
+ [ 88%] step 351 of 401 (t_step 350) t/step  2.63E-01s (avg  2.61E-01s) ETA 0:00:13
+ [ 88%] step 352 of 401 (t_step 351) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:12
+ [ 88%] step 353 of 401 (t_step 352) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:12
+ [ 89%] step 354 of 401 (t_step 353) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:12
+ [ 89%] step 355 of 401 (t_step 354) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:12
+ [ 89%] step 356 of 401 (t_step 355) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:11
+ [ 89%] step 357 of 401 (t_step 356) t/step  3.15E-01s (avg  2.62E-01s) ETA 0:00:11
+ [ 90%] step 358 of 401 (t_step 357) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:11
+ [ 90%] step 359 of 401 (t_step 358) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:10
+ [ 90%] step 360 of 401 (t_step 359) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:10
+ [ 90%] step 361 of 401 (t_step 360) t/step  2.62E-01s (avg  2.62E-01s) ETA 0:00:10
+ [ 91%] step 362 of 401 (t_step 361) t/step  2.64E-01s (avg  2.62E-01s) ETA 0:00:10
+ [ 91%] step 363 of 401 (t_step 362) t/step  2.64E-01s (avg  2.62E-01s) ETA 0:00:09
+ [ 91%] step 364 of 401 (t_step 363) t/step  2.64E-01s (avg  2.62E-01s) ETA 0:00:09
+ [ 91%] step 365 of 401 (t_step 364) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:09
+ [ 92%] step 366 of 401 (t_step 365) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:09
+ [ 92%] step 367 of 401 (t_step 366) t/step  2.61E-01s (avg  2.62E-01s) ETA 0:00:08
+ [ 92%] step 368 of 401 (t_step 367) t/step  2.59E-01s (avg  2.62E-01s) ETA 0:00:08
+ [ 92%] step 369 of 401 (t_step 368) t/step  2.59E-01s (avg  2.62E-01s) ETA 0:00:08
+ [ 93%] step 370 of 401 (t_step 369) t/step  2.59E-01s (avg  2.62E-01s) ETA 0:00:08
+ [ 93%] step 371 of 401 (t_step 370) t/step  2.59E-01s (avg  2.62E-01s) ETA 0:00:07
+ [ 93%] step 372 of 401 (t_step 371) t/step  2.59E-01s (avg  2.62E-01s) ETA 0:00:07
+ [ 93%] step 373 of 401 (t_step 372) t/step  2.60E-01s (avg  2.62E-01s) ETA 0:00:07
+ [ 94%] step 374 of 401 (t_step 373) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:07
+ [ 94%] step 375 of 401 (t_step 374) t/step  2.59E-01s (avg  2.61E-01s) ETA 0:00:06
+ [ 94%] step 376 of 401 (t_step 375) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:06
+ [ 94%] step 377 of 401 (t_step 376) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:06
+ [ 95%] step 378 of 401 (t_step 377) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:06
+ [ 95%] step 379 of 401 (t_step 378) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:05
+ [ 95%] step 380 of 401 (t_step 379) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:05
+ [ 95%] step 381 of 401 (t_step 380) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:05
+ [ 96%] step 382 of 401 (t_step 381) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:04
+ [ 96%] step 383 of 401 (t_step 382) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:04
+ [ 96%] step 384 of 401 (t_step 383) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:04
+ [ 96%] step 385 of 401 (t_step 384) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:04
+ [ 97%] step 386 of 401 (t_step 385) t/step  2.63E-01s (avg  2.61E-01s) ETA 0:00:03
+ [ 97%] step 387 of 401 (t_step 386) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:03
+ [ 97%] step 388 of 401 (t_step 387) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:03
+ [ 97%] step 389 of 401 (t_step 388) t/step  2.64E-01s (avg  2.61E-01s) ETA 0:00:03
+ [ 98%] step 390 of 401 (t_step 389) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:02
+ [ 98%] step 391 of 401 (t_step 390) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:02
+ [ 98%] step 392 of 401 (t_step 391) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:02
+ [ 98%] step 393 of 401 (t_step 392) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:02
+ [ 99%] step 394 of 401 (t_step 393) t/step  2.65E-01s (avg  2.61E-01s) ETA 0:00:01
+ [ 99%] step 395 of 401 (t_step 394) t/step  2.62E-01s (avg  2.61E-01s) ETA 0:00:01
+ [ 99%] step 396 of 401 (t_step 395) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:01
+ [ 99%] step 397 of 401 (t_step 396) t/step  2.60E-01s (avg  2.61E-01s) ETA 0:00:01
+ [100%] step 398 of 401 (t_step 397) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:00
+ [100%] step 399 of 401 (t_step 398) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:00
+ [100%] step 400 of 401 (t_step 399) t/step  2.61E-01s (avg  2.61E-01s) ETA 0:00:00
+ Performance:   4150.2306805074968      ns/gp/eq/rhs
+
++-----------------------------------------------------------------------------------------------------------+ 
+| Finished MFC:                                                                                             |
+| * Total-time:    105s                                * Exit Code:     0                                   |
+| * End-time:      02:10:02                            * End-date:      02:10:02                            |
++-----------------------------------------------------------------------------------------------------------+ 
+
+mfc: (venv) Exiting the Python virtual environment.

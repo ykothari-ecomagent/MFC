@@ -1,6 +1,7 @@
-"""Learned source term: compile a case's ONNX model into simulation through roseNNa.
+"""Learned models compiled into simulation through roseNNa: a source term (nn_source), the balanced-force surface tension's
+curvature (nn_curvature), or a fluid's equation of state (nn_eos), from a case's ONNX model.
 
-roseNNa (https://github.com/comp-physics/roseNNa) is imported lazily, so it is needed only by cases that set nn_source = 'T'.
+roseNNa (https://github.com/comp-physics/roseNNa) is imported lazily, so it is needed only by cases that use a model.
 """
 
 import hashlib
@@ -14,8 +15,22 @@ from .params.definitions import NNIO
 MODULE_NAME = "nn"  # roseNNa symbol prefix: module nn_model, routine nn_infer
 
 
+def curvature(params: dict) -> bool:
+    """The model is the curvature: it reads the colour function over the stencil and returns kappa times the cell width."""
+    return params.get("nn_curvature", "F") == "T"
+
+
+def eos(params: dict) -> bool:
+    """The model is fluid nn_eos_fluid's equation of state: rho -> (Gamma, Pi, dPi/drho, dGamma/drho), as s_eos_coefficients."""
+    return params.get("nn_eos", "F") == "T"
+
+
+def eos_fluid(params: dict) -> int:
+    return int(params.get("nn_eos_fluid", 1))
+
+
 def enabled(params: dict) -> bool:
-    return params.get("nn_source", "F") == "T"
+    return params.get("nn_source", "F") == "T" or curvature(params) or eos(params)
 
 
 def model_path(params: dict, case_dir: str) -> str:
@@ -32,7 +47,7 @@ def _rosenna():
         from rosenna.frontend import load_graph  # noqa: PLC0415
         from rosenna.plan import build_plan  # noqa: PLC0415
     except ImportError as e:
-        raise common.MFCException("nn_source = 'T' needs roseNNa: pip install 'rosenna @ git+https://github.com/comp-physics/roseNNa#subdirectory=python'") from e
+        raise common.MFCException("A learned model needs roseNNa: pip install 'rosenna @ git+https://github.com/comp-physics/roseNNa#subdirectory=python'") from e
     return load_graph, build_plan, emit_fortran
 
 
@@ -65,21 +80,49 @@ def state(params: dict) -> int:
 
 
 def fpp(params: dict, n_in: int = 1, n_out: int = 1) -> str:
-    """nn.fpp: whether a model is compiled in, its widths, the stencil it gathers inputs over, and its recurrent state."""
+    """nn.fpp: whether a model is compiled in, its widths, the stencil it gathers inputs over, its recurrent state, and whether
+    it is an equation of state (and of which fluid)."""
     on = enabled(params)
     rx, ry, rz = stencil(params) if on else (0, 0, 0)
-    n_var = len(_indices(params, "nn_in")) if on else 1
+    n_var = len(_indices(params, "nn_in")) if on and not (curvature(params) or eos(params)) else 1  # those read fixed inputs
     n_state = state(params) if on else 0
-    values = (("NN_MODEL", on), ("NN_N_IN", n_in), ("NN_N_OUT", n_out), ("NN_N_VAR", n_var), ("NN_RX", rx), ("NN_RY", ry), ("NN_RZ", rz), ("NN_N_STATE", n_state))
+    learned_eos = on and eos(params)
+    values = (
+        ("NN_MODEL", on),
+        ("NN_N_IN", n_in),
+        ("NN_N_OUT", n_out),
+        ("NN_N_VAR", n_var),
+        ("NN_RX", rx),
+        ("NN_RY", ry),
+        ("NN_RZ", rz),
+        ("NN_N_STATE", n_state),
+        ("NN_EOS", learned_eos),
+        ("NN_EOS_FLUID", eos_fluid(params) if learned_eos else 0),
+    )
     return "".join(f"#:set {k} = {v}\n" for k, v in values)
 
 
 def generate(params: dict, case_dir: str, single: bool) -> typing.Tuple[str, int, int]:
-    """Return the Fortran module and its widths, checked against nn_in (over the stencil) and nn_out, each plus nn_state."""
+    """Return the Fortran module and its widths, checked against nn_in (over the stencil) and nn_out, each plus nn_state; a
+    curvature model reads the colour function over the stencil and returns one value; an equation of state reads the density and
+    returns (Gamma, Pi, dPi/drho, dGamma/drho)."""
     load_graph, build_plan, emit_fortran = _rosenna()
     plan = build_plan(load_graph(model_path(params, case_dir), name=MODULE_NAME), dtype="f32" if single else "f64", embed=True)
     n_in, n_out = int(plan.input.shape[0]), int(plan.output.shape[0])
     cells, n_state = math.prod(2 * r + 1 for r in stencil(params)), state(params)
+    if curvature(params):
+        if (n_in, n_out) != (cells, 1):
+            raise common.MFCException(
+                f"{params['nn_model_file']} has {n_in} inputs and {n_out} outputs, but a curvature model reads the colour function "
+                f"over {cells} stencil cells (nn_stencil = {params.get('nn_stencil', 0)}) and returns 1."
+            )
+        return emit_fortran(plan), n_in, n_out
+    if eos(params):
+        if (n_in, n_out) != (1, 4):
+            raise common.MFCException(
+                f"{params['nn_model_file']} has {n_in} inputs and {n_out} outputs, but an equation of state reads the density and " "returns 4: Gamma, Pi, dPi/drho and dGamma/drho."
+            )
+        return emit_fortran(plan), n_in, n_out
     for name, width, per in (("nn_in", n_in, cells), ("nn_out", n_out, 1)):
         got = len(_indices(params, name))
         if got * per + n_state != width:

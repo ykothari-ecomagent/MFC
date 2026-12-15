@@ -34,19 +34,19 @@ end program
 """
 
 
-def _model(path, seed=0):
+def _model(path, seed=0, n_in=N_IN, n_out=N_OUT):
     """A float32 Gemm-Relu-Gemm MLP, as torch.onnx.export writes one."""
     rng = np.random.default_rng(seed)
-    w1, b1 = rng.normal(size=(N_HID, N_IN)), rng.normal(size=N_HID)
-    w2, b2 = rng.normal(size=(N_OUT, N_HID)), rng.normal(size=N_OUT)
+    w1, b1 = rng.normal(size=(N_HID, n_in)), rng.normal(size=N_HID)
+    w2, b2 = rng.normal(size=(n_out, N_HID)), rng.normal(size=n_out)
     inits = [numpy_helper.from_array(a.astype(np.float32), n) for a, n in ((w1, "w1"), (b1, "b1"), (w2, "w2"), (b2, "b2"))]
     nodes = [
         helper.make_node("Gemm", ["x", "w1", "b1"], ["h"], transB=1),
         helper.make_node("Relu", ["h"], ["r"]),
         helper.make_node("Gemm", ["r", "w2", "b2"], ["y"], transB=1),
     ]
-    x = helper.make_tensor_value_info("x", TensorProto.FLOAT, [1, N_IN])
-    y = helper.make_tensor_value_info("y", TensorProto.FLOAT, [1, N_OUT])
+    x = helper.make_tensor_value_info("x", TensorProto.FLOAT, [1, n_in])
+    y = helper.make_tensor_value_info("y", TensorProto.FLOAT, [1, n_out])
     # IR version 8 goes with opset 17; a newer onnx would stamp its own, which an older onnxruntime refuses.
     graph = helper.make_graph(nodes, "mlp", [x], [y], inits)
     onnx.save(helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)], ir_version=8), str(path))
@@ -116,6 +116,8 @@ def test_fpp_describes_model_and_stencil(tmp_path):
         "#:set NN_RY = 1",
         "#:set NN_RZ = 0",
         "#:set NN_N_STATE = 0",
+        "#:set NN_EOS = False",
+        "#:set NN_EOS_FLUID = 0",
     ]
     # Without a model it writes the defaults a build without nn.fpp falls back to
     defaults = [line for line in (ROOT / "src/common/include/defaults/nn.fpp").read_text().splitlines() if line.startswith("#:set")]
@@ -129,6 +131,28 @@ def test_state_adds_to_both_widths(tmp_path):
     assert "#:set NN_N_STATE = 1" in nn_source.fpp(params, 3, 2)
     with pytest.raises(common.MFCException, match="3 inputs but nn_in sets 2 plus nn_state = 2"):
         nn_source.generate({**params, "nn_state": 2}, str(tmp_path), single=False)
+
+
+def test_curvature_model_reads_the_colour_function(tmp_path):
+    # In 1D with nn_stencil = 1 the curvature model reads the colour function over 3 cells and returns kappa h
+    params = {"nn_curvature": "T", "nn_model_file": str(_model(tmp_path / "kappa.onnx", n_out=1)), "nn_stencil": 1, "n": 0}
+    assert nn_source.enabled(params) and nn_source.curvature(params)
+    nn_source.generate(params, str(tmp_path), single=False)
+    assert {"#:set NN_MODEL = True", "#:set NN_N_VAR = 1", "#:set NN_RX = 1", "#:set NN_RY = 0"} <= set(nn_source.fpp(params, 3, 1).splitlines())
+    with pytest.raises(common.MFCException, match="curvature model reads the colour function over 9 stencil cells"):
+        nn_source.generate({**params, "n": 10}, str(tmp_path), single=False)
+    with pytest.raises(common.MFCException, match="3 inputs and 2 outputs"):
+        nn_source.generate({**params, "nn_model_file": str(_model(tmp_path / "mlp.onnx"))}, str(tmp_path), single=False)
+
+
+def test_eos_model_maps_density_to_four_coefficients(tmp_path):
+    # rho -> (Gamma, Pi, dPi/drho, dGamma/drho), as s_eos_coefficients returns them, for fluid nn_eos_fluid
+    params = {"nn_eos": "T", "nn_eos_fluid": 2, "nn_model_file": str(_model(tmp_path / "eos.onnx", n_in=1, n_out=4))}
+    assert nn_source.enabled(params) and nn_source.eos(params) and not nn_source.curvature(params)
+    nn_source.generate(params, str(tmp_path), single=False)
+    assert {"#:set NN_EOS = True", "#:set NN_EOS_FLUID = 2", "#:set NN_N_VAR = 1"} <= set(nn_source.fpp(params, 1, 4).splitlines())
+    with pytest.raises(common.MFCException, match="3 inputs and 2 outputs, but an equation of state reads the density and returns 4"):
+        nn_source.generate({**params, "nn_model_file": str(_model(tmp_path / "mlp.onnx"))}, str(tmp_path), single=False)
 
 
 def test_indices_must_be_contiguous(tmp_path):

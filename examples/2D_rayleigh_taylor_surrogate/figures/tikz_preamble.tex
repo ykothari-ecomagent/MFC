@@ -1,0 +1,51 @@
+% The group's figure preamble (comp-physics/group-docs, templates/paper/figures/tikz_preamble.tex) with ../colors.tex
+% inlined; ../mathsymbols.tex and quantikz are left out, since these figures use neither.
+\documentclass{standalone}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+
+\usepgfplotslibrary{groupplots}
+\usepgfplotslibrary{colormaps}
+
+\usetikzlibrary{arrows.meta}
+\usetikzlibrary{calc}
+
+\usepackage{siunitx}
+\sisetup{separate-uncertainty = true,print-unity-mantissa=false,per-mode=symbol,range-phrase = \text{--}}
+
+\textwidth = 6.5 in
+\textheight = 8 in
+
+\definecolor{lightblue}{rgb}{0.63, 0.74, 0.78}
+\definecolor{seagreen}{rgb}{0.18, 0.42, 0.41}
+\definecolor{orange}{rgb}{0.85, 0.55, 0.13}
+\definecolor{silver}{rgb}{0.69, 0.67, 0.66}
+\definecolor{rust}{rgb}{0.72, 0.26, 0.06}
+\definecolor{purp}{RGB}{68, 14, 156}
+\colorlet{darksilver}{silver!65!black}
+\colorlet{darkrust}{rust!85!black}
+
+\definecolor{RYB1}{RGB}{207, 37, 37}
+\definecolor{RYB2}{RGB}{37, 91, 207}
+
+\tikzset{>=latex}
+
+\pgfplotsset{
+    standard/.style={
+    compat=1.18,
+    scale only axis,
+    width=0.5\textwidth,
+    enlarge x limits=0.05,
+    enlarge y limits=0.05,
+    max space between ticks=30,
+    },
+    % 9 pt tick and axis labels (\small in the 10 pt standalone class), as the figure guide asks
+    every tick label/.append style={font=\small},
+    every axis label/.append style={font=\small},
+    legend style={font=\small},
+}

@@ -5,6 +5,7 @@
 #:include 'macros.fpp'
 #:include 'case.fpp'
 #:include 'generated_eos.fpp'
+#:include 'nn.fpp'
 
 !> @brief Equations of state in Gamma/Pi form, rho e = Gamma(rho) p + Pi(rho).
 !!
@@ -25,6 +26,8 @@
 !!
 !! This module is a leaf: it directly uses only m_derived_types, m_constants, and
 !! m_global_parameters_common. Adding an EOS family means one case in s_reference_curve.
+!! The one exception is a simulation built with nn_eos (NN_EOS): s_eos_coefficients then takes fluid
+!! NN_EOS_FLUID's coefficients from the roseNNa model nn_model.
 module m_eos
 
     use m_derived_types
@@ -32,6 +35,9 @@ module m_eos
     use m_mpi_common, only: s_prohibit_abort
     use m_constants, only: eos_ideal_gas, eos_mie_gruneisen, eos_jwl, eos_vinet, eos_rk4_steps, ode_isentrope, &
         & ode_reference_temperature, eos_isentrope_max_iter, eos_isentrope_rtol, sgm_eps, verysmall, dflt_real
+    #:if NN_MODEL and NN_EOS
+        use nn_model, only: nn_infer
+    #:endif
 
     implicit none
 
@@ -231,7 +237,7 @@ contains
     end function f_hugoniot_compression_limit
 
     !> Gamma, Pi, dPi/drho and dGamma/drho of fluid i at density rho, the coefficients of rho e = Gamma p + Pi(rho). Stiffened and
-    !! ideal gas keep the constants resolved at init, bit for bit.
+    !! ideal gas keep the constants resolved at init, bit for bit. With nn_eos, fluid NN_EOS_FLUID's come from the model.
     subroutine s_eos_coefficients(rho, i, gamma, pi_inf, dpi, dgamma)
 
         $:GPU_ROUTINE(parallelism='[seq]')
@@ -240,6 +246,20 @@ contains
         integer, intent(in)   :: i
         real(wp), intent(out) :: gamma, pi_inf, dpi, dgamma
         real(wp)              :: p_ref, e_ref, dp_drho, de_drho, G0, dG0
+        #:if NN_MODEL and NN_EOS
+            real(wp), dimension(1) :: nn_x
+            real(wp), dimension(4) :: nn_y
+
+            if (i == ${NN_EOS_FLUID}$) then
+                nn_x(1) = rho
+                call nn_infer(nn_x, nn_y)
+                gamma = nn_y(1)
+                pi_inf = nn_y(2)
+                dpi = nn_y(3)
+                dgamma = nn_y(4)
+                return
+            end if
+        #:endif
 
         if (.not. f_is_state_dependent(i)) then
             gamma = gammas(i)

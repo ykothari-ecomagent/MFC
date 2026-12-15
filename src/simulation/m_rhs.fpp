@@ -43,7 +43,7 @@ module m_rhs
     use m_conduction
     use m_reactive_burn
     #:if NN_MODEL
-        use m_nn_source, only: s_compute_nn_source
+        use m_nn, only: s_compute_nn_source
     #:endif
     use m_igr
     use m_thinc

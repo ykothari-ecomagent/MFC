@@ -4,6 +4,7 @@
 
 #:include 'case.fpp'
 #:include 'macros.fpp'
+#:include 'nn.fpp'
 
 !> @brief Computes capillary source fluxes and color-function gradients for the diffuse-interface surface tension model
 module m_surface_tension
@@ -17,6 +18,9 @@ module m_surface_tension
     use m_helper
     use m_boundary_common
     use m_riemann_state, only: flux_src_rs_vf, s_split_axis_flux
+    #:if NN_MODEL
+        use m_nn, only: s_compute_nn_curvature
+    #:endif
 
     implicit none
 
@@ -465,21 +469,82 @@ contains
 
     end function f_csf_face_kappa
 
-    !> Interface curvature kappa = -div(n) for surface_tension_model = 2. The normals n = grad c~/|grad c~| come from c~, the colour
-    !! function after csf_smooth_passes passes of the (1, 2, 1)/4 filter in each direction: from c itself the curvature of a WENO-
-    !! advected interface carries grid-scale noise, which the capillary force feeds. Then kappa is averaged over the (2 csf_avg_rad
-    !! + 1)^d neighbourhood with |grad c| weights, which makes it near uniform across the diffuse interface. The ghost cells come
-    !! from the boundary conditions (and the MPI halo).
+    !> Interface curvature for surface_tension_model = 2: the raw curvature (s_compute_csf_kappa_raw, or with nn_curvature the
+    !! learned model's kappa h over the cell width h), then averaged over the (2 csf_avg_rad + 1)^d neighbourhood with |grad c|
+    !! weights, which makes it near uniform across the diffuse interface, and capped by curvature_cap. The ghost cells come from the
+    !! boundary conditions (and the MPI halo).
     impure subroutine s_compute_csf_curvature(q_prim_vf, bc_type)
+
+        type(scalar_field), dimension(sys_size), intent(in)        :: q_prim_vf
+        type(integer_field), dimension(1:num_dims,1:2), intent(in) :: bc_type
+        real(wp)                                                   :: kap, w, ws
+        integer                                                    :: j, k, l, jj, kk, ll, inw, ry, rz
+
+        inw = num_dims + 1
+        ry = csf_avg_rad*min(n, 1); rz = csf_avg_rad*min(p, 1)
+
+        if (nn_curvature) then
+            #:if NN_MODEL
+                call s_compute_nn_curvature(q_prim_vf, csf_kappa_raw)
+            #:endif
+            $:GPU_PARALLEL_LOOP(collapse=3, private='[j, k, l]')
+            do l = 0, p
+                do k = 0, n
+                    do j = 0, m
+                        csf_kappa_raw(1)%sf(j, k, l) = csf_kappa_raw(1)%sf(j, k, l)/f_cell_width(j, k, l)
+                    end do
+                end do
+            end do
+            $:END_GPU_PARALLEL_LOOP()
+        else
+            call s_compute_csf_kappa_raw(q_prim_vf, bc_type)
+        end if
+
+        call s_populate_scalar_buffers(bc_type, csf_kappa_raw)
+
+        $:GPU_PARALLEL_LOOP(collapse=3, private='[j, k, l, jj, kk, ll, kap, w, ws]')
+        do l = 0, p
+            do k = 0, n
+                do j = 0, m
+                    kap = 0._wp; ws = 0._wp
+                    $:GPU_LOOP(parallelism='[seq]')
+                    do ll = -rz, rz
+                        $:GPU_LOOP(parallelism='[seq]')
+                        do kk = -ry, ry
+                            $:GPU_LOOP(parallelism='[seq]')
+                            do jj = -csf_avg_rad, csf_avg_rad
+                                w = c_divs(inw)%sf(j + jj, k + kk, l + ll)
+                                if (w > capillary_cutoff) then
+                                    ws = ws + w
+                                    kap = kap + w*csf_kappa_raw(1)%sf(j + jj, k + kk, l + ll)
+                                end if
+                            end do
+                        end do
+                    end do
+                    if (ws > 0._wp) kap = kap/ws
+                    if (surface_tension_model == surface_tension_model_csf .and. curvature_cap > 0._wp) then
+                        kap = sign(min(abs(kap), curvature_cap/f_cell_width(j, k, l)), kap)
+                    end if
+                    csf_kappa(1)%sf(j, k, l) = kap
+                end do
+            end do
+        end do
+        $:END_GPU_PARALLEL_LOOP()
+
+        call s_populate_scalar_buffers(bc_type, csf_kappa)
+
+    end subroutine s_compute_csf_curvature
+
+    !> Raw curvature kappa = -div(n) in the interior cells. The normals n = grad c~/|grad c~| come from c~, the colour function
+    !! after csf_smooth_passes passes of the (1, 2, 1)/4 filter in each direction: from c itself the curvature of a WENO-advected
+    !! interface carries grid-scale noise, which the capillary force feeds.
+    impure subroutine s_compute_csf_kappa_raw(q_prim_vf, bc_type)
 
         type(scalar_field), dimension(sys_size), intent(in)        :: q_prim_vf
         type(integer_field), dimension(1:num_dims,1:2), intent(in) :: bc_type
         real(wp)                                                   :: kap, w, ws, hl, hr, h2
         real(wp), dimension(-1:1)                                  :: wy
-        integer                                                    :: j, k, l, jj, kk, ll, inw, it, ry, rz
-
-        inw = num_dims + 1
-        ry = csf_avg_rad*min(n, 1); rz = csf_avg_rad*min(p, 1)
+        integer                                                    :: j, k, l, jj, kk, ll, it
 
         $:GPU_PARALLEL_LOOP(collapse=3, private='[j, k, l]')
         do l = idwbuff(3)%beg, idwbuff(3)%end
@@ -560,40 +625,7 @@ contains
         end do
         $:END_GPU_PARALLEL_LOOP()
 
-        call s_populate_scalar_buffers(bc_type, csf_kappa_raw)
-
-        $:GPU_PARALLEL_LOOP(collapse=3, private='[j, k, l, jj, kk, ll, kap, w, ws]')
-        do l = 0, p
-            do k = 0, n
-                do j = 0, m
-                    kap = 0._wp; ws = 0._wp
-                    $:GPU_LOOP(parallelism='[seq]')
-                    do ll = -rz, rz
-                        $:GPU_LOOP(parallelism='[seq]')
-                        do kk = -ry, ry
-                            $:GPU_LOOP(parallelism='[seq]')
-                            do jj = -csf_avg_rad, csf_avg_rad
-                                w = c_divs(inw)%sf(j + jj, k + kk, l + ll)
-                                if (w > capillary_cutoff) then
-                                    ws = ws + w
-                                    kap = kap + w*csf_kappa_raw(1)%sf(j + jj, k + kk, l + ll)
-                                end if
-                            end do
-                        end do
-                    end do
-                    if (ws > 0._wp) kap = kap/ws
-                    if (surface_tension_model == surface_tension_model_csf .and. curvature_cap > 0._wp) then
-                        kap = sign(min(abs(kap), curvature_cap/f_cell_width(j, k, l)), kap)
-                    end if
-                    csf_kappa(1)%sf(j, k, l) = kap
-                end do
-            end do
-        end do
-        $:END_GPU_PARALLEL_LOOP()
-
-        call s_populate_scalar_buffers(bc_type, csf_kappa)
-
-    end subroutine s_compute_csf_curvature
+    end subroutine s_compute_csf_kappa_raw
 
     !> Sources of the balanced-force CSF model for one sweep. The HLLC flux carried the pressure less the face capillary pressure
     !! sigma*kappa_f*c, so the momentum takes back -sigma*c*d(kappa_f)/dx, the part of sigma*kappa*dc/dx that the flux difference of

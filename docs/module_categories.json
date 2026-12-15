@@ -26,7 +26,7 @@
             "m_hb_function",
             "m_surface_tension",
             "m_reactive_burn",
-            "m_nn_source",
+            "m_nn",
             "m_bubbles",
             "m_bubbles_EE",
             "m_bubbles_EL",

@@ -694,6 +694,7 @@ contains
         amr_block_beg(:) = 0
         amr_block_end(:) = 0
         nn_source = .false.
+        nn_curvature = .false.
         nn_in(:) = 0
         nn_out(:) = 0
         nn_out_positive(:) = .false.

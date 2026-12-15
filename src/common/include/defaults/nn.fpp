@@ -8,3 +8,5 @@
 #:set NN_RY = 0
 #:set NN_RZ = 0
 #:set NN_N_STATE = 0
+#:set NN_EOS = False
+#:set NN_EOS_FLUID = 0
